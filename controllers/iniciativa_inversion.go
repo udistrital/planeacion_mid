@@ -31,7 +31,8 @@ func servicioIniciativas() *iniciativaInversionHelper.Servicio {
 	servicioIniciativaUnaVez.Do(func() {
 		servicioIniciativa = iniciativaInversionHelper.NuevoServicioPorDefecto(
 			beego.AppConfig.String("PlanesService"), beego.AppConfig.String("TercerosService"),
-			beego.AppConfig.String("OikosService"), beego.AppConfig.String("GestorDocumental"))
+			beego.AppConfig.String("OikosService"), beego.AppConfig.String("GestorDocumental"),
+			beego.AppConfig.String("AutenticacionService"))
 	})
 	return servicioIniciativa
 }
@@ -50,6 +51,7 @@ func (c *IniciativaInversionController) URLMapping() {
 	c.Mapping("ListarIniciativas", c.ListarIniciativas)
 	c.Mapping("CrearIniciativa", c.CrearIniciativa)
 	c.Mapping("ObtenerIniciativa", c.ObtenerIniciativa)
+	c.Mapping("ObtenerDestinatarios", c.ObtenerDestinatarios)
 	c.Mapping("ObtenerDefinicion", c.ObtenerDefinicion)
 	c.Mapping("ObtenerSubmodulo", c.ObtenerSubmodulo)
 	c.Mapping("GuardarSubmodulo", c.GuardarSubmodulo)
@@ -133,6 +135,23 @@ func (c *IniciativaInversionController) ObtenerIniciativa() {
 	defer helpers.ErrorController(c.Controller, "IniciativaInversionController")
 	resumen, err := servicioIniciativas().Resumen(c.Ctx.Input.Param(":id"), c.actorDeConsulta())
 	c.responder(http.StatusOK, resumen, err)
+}
+
+// ObtenerDestinatarios ...
+// @Title ObtenerDestinatarios
+// @Description Quiénes reciben la notificación de que la iniciativa llegó a su estado actual (documento y correo institucional): Por aprobar, quienes tienen JEFE_DEPENDENCIA en su unidad; Por revisar OAP, quienes tienen PLANEACION o ASISTENTE_PLANEACION en Planeación; En revisión OAP, Por corregir, Aprobado y Rechazada, el responsable. En los demás estados, listas vacías
+// @Param	id	path	string	true	"Id de la iniciativa"
+// @Param	usuario	query	string	true	"Documento del usuario"
+// @Param	roles	query	string	true	"Roles del usuario separados por coma"
+// @Success 200 {object} iniciativaInversionHelper.Destinatarios
+// @Failure 403 La iniciativa es de una unidad que el usuario no consulta
+// @Failure 404 No existe
+// @Failure 502 Error consultando Terceros
+// @router /iniciativas/:id/destinatarios [get]
+func (c *IniciativaInversionController) ObtenerDestinatarios() {
+	defer helpers.ErrorController(c.Controller, "IniciativaInversionController")
+	destinatarios, err := servicioIniciativas().Destinatarios(c.Ctx.Input.Param(":id"), c.actorDeConsulta())
+	c.responder(http.StatusOK, destinatarios, err)
 }
 
 // ObtenerDefinicion ...

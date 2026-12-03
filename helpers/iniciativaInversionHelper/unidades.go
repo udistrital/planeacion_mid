@@ -170,8 +170,9 @@ func (c *CacheDependencias) DependenciasDe(documento string) ([]string, error) {
 // ---------------------------------------------------------------------------
 
 // ClienteUnidades implementa FuenteUnidades con HTTP; también da al servicio de iniciativas
-// el nombre de las personas (FuenteNombreTercero) y el de las dependencias
-// (FuenteNombreDependencia). Trata como error cualquier respuesta distinta de 200.
+// el nombre de las personas (FuenteNombreTercero), el de las dependencias
+// (FuenteNombreDependencia) y los correos de las notificaciones (FuentePersonas). Trata como
+// error cualquier respuesta distinta de 200.
 type ClienteUnidades struct {
 	terceros string
 	oikos    string
@@ -209,10 +210,54 @@ func (c *ClienteUnidades) NombreTercero(documento string) (string, error) {
 	return tercero.NombreCompleto, nil
 }
 
+// CorreoTercero devuelve el correo (usuario de WSO2) del tercero activo con ese documento, o "" si
+// el documento no tiene tercero o el tercero no tiene correo.
+func (c *ClienteUnidades) CorreoTercero(documento string) (string, error) {
+	tercero, err := c.terceroActivo(documento)
+	if err != nil || tercero == nil {
+		return "", err
+	}
+	return strings.TrimSpace(tercero.UsuarioWSO2), nil
+}
+
+// CorreosDeUnidad devuelve el correo (usuario de WSO2) de quienes tienen en la dependencia una
+// vinculación activa con un cargo de cargosConUnidad: las personas para las que es una de sus
+// unidades. Sin repetir y en el orden de las vinculaciones.
+func (c *ClienteUnidades) CorreosDeUnidad(dependenciaID string) ([]string, error) {
+	id, err := strconv.Atoi(strings.TrimSpace(dependenciaID))
+	if err != nil {
+		return nil, errorConfiguracion("la dependencia %q no es un id de Oikos", dependenciaID)
+	}
+	var vinculaciones []struct {
+		CargoID            int `json:"CargoId"`
+		TerceroPrincipalID *struct {
+			UsuarioWSO2 string `json:"UsuarioWSO2"`
+		} `json:"TerceroPrincipalId"`
+	}
+	consulta := url.QueryEscape("Activo:true,DependenciaId:" + strconv.Itoa(id))
+	if err := c.obtener("Terceros", c.terceros+"/vinculacion?query="+consulta+"&sortby=Id&order=asc&limit=0", &vinculaciones); err != nil {
+		return nil, err
+	}
+	correos := []string{}
+	vistos := map[string]bool{}
+	for _, vinculacion := range vinculaciones {
+		if !cargosConUnidad[vinculacion.CargoID] || vinculacion.TerceroPrincipalID == nil {
+			continue
+		}
+		correo := strings.TrimSpace(vinculacion.TerceroPrincipalID.UsuarioWSO2)
+		if correo != "" && !vistos[correo] {
+			vistos[correo] = true
+			correos = append(correos, correo)
+		}
+	}
+	return correos, nil
+}
+
 // terceroDeTerceros es la parte del tercero que se usa aquí.
 type terceroDeTerceros struct {
 	ID             int    `json:"Id"`
 	NombreCompleto string `json:"NombreCompleto"`
+	UsuarioWSO2    string `json:"UsuarioWSO2"`
 }
 
 // terceroActivo busca el tercero activo con ese documento, o nil si no hay. Terceros responde

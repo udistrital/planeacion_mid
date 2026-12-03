@@ -39,9 +39,14 @@ type Servicio struct {
 	// unidades da las unidades de cada usuario, con las que se decide qué iniciativas consulta y
 	// sobre cuáles actúa como formulador o Jefe (ver permisos.go).
 	unidades FuenteDependenciasUsuario
+
+	// personas (Terceros) y roles (autenticacion_mid) dan quiénes reciben las notificaciones (ver
+	// destinatarios.go).
+	personas FuentePersonas
+	roles    FuenteRolesUsuario
 }
 
-// duracionCacheUnidades es cuánto se guardan en memoria las unidades de un usuario.
+// duracionCacheUnidades es cuánto se guardan en memoria las unidades y los roles de un usuario.
 const duracionCacheUnidades = 5 * time.Minute
 
 // NuevoServicio arma el servicio con sus dependencias.
@@ -57,14 +62,15 @@ func NuevoServicio(repo Repositorio, definiciones FuenteDefiniciones, catalogos 
 	}
 }
 
-// NuevoServicioPorDefecto conecta con planes_crud, Terceros, Oikos y el gestor documental (hosts
-// con esquema, como en conf/app.conf), con caché de definiciones y de catálogos: los de la colección
-// elemento_catalogo; para el catálogo sedes, los espacios físicos de tipo SEDE de Oikos, y para
-// los del Plan Distrital de Desarrollo, el Plan Estratégico de Desarrollo y el Plan Indicativo,
-// el árbol de esos planes. Oikos también da el nombre de la dependencia en el listado de
-// iniciativas, y Terceros, el de quien crea la iniciativa, observa o sube un anexo, y las unidades
-// de cada usuario.
-func NuevoServicioPorDefecto(hostCrud, hostTerceros, hostOikos, hostGestor string) *Servicio {
+// NuevoServicioPorDefecto conecta con planes_crud, Terceros, Oikos, el gestor documental y
+// autenticacion_mid (hosts con esquema, como en conf/app.conf), con caché de definiciones y de
+// catálogos: los de la colección elemento_catalogo; para el catálogo sedes, los espacios físicos de
+// tipo SEDE de Oikos, y para los del Plan Distrital de Desarrollo, el Plan Estratégico de
+// Desarrollo y el Plan Indicativo, el árbol de esos planes. Oikos también da el nombre de la
+// dependencia en el listado de iniciativas; Terceros, el de quien crea la iniciativa, observa o
+// sube un anexo, las unidades de cada usuario y los correos de las notificaciones, y
+// autenticacion_mid, los roles de quienes pueden recibirlas.
+func NuevoServicioPorDefecto(hostCrud, hostTerceros, hostOikos, hostGestor, hostAutenticacion string) *Servicio {
 	crud := NuevoClienteCrud(hostCrud)
 	definiciones := NuevaCacheDefiniciones(NuevoCargadorDefiniciones(crud, crud, 8))
 	catalogos := NuevoRepositorioConInstrumentos(NuevoRepositorioConSedes(crud, NuevoClienteSedesOikos(hostOikos)), crud, time.Minute, 8)
@@ -73,6 +79,8 @@ func NuevoServicioPorDefecto(hostCrud, hostTerceros, hostOikos, hostGestor strin
 	servicio.dependencias = personas
 	servicio.terceros = personas
 	servicio.unidades = NuevaCacheDependencias(NuevasUnidades(personas), duracionCacheUnidades)
+	servicio.personas = personas
+	servicio.roles = NuevaCacheRoles(NuevoClienteAutenticacion(hostAutenticacion), duracionCacheUnidades)
 	return servicio
 }
 
