@@ -18,9 +18,11 @@ import (
 // iniciativa cuando se guarda el submódulo, como cualquier otro valor, y quitarla o eliminar la fila
 // de un adicional también se aplica al guardar. El archivo sigue en el gestor.
 
-// tipoDocumentoGestor es el tipo de documento con el que se suben los anexos: el 66, «Soportes
-// planeación», el mismo de los proyectos de inversión (MACRO).
-const tipoDocumentoGestor = 66
+// tipoDocumentoGestor es el tipo de documento con el que se suben los anexos: el 209, «Soportes
+// formulación de inversión sisgplan» (DOCS_FORM_INV). El gestor no aplica la extensión ni el
+// tamaño del tipo: los formatos y el tamaño máximo de cada anexo los revisa SubirDocumento con los
+// de la plantilla.
+const tipoDocumentoGestor = 209
 
 // minimoBase64Gestor es el menor base64 que recibe el gestor documental: con menos de 1000
 // caracteres (archivos de menos de 748 bytes) responde «invalid file» (postAny, en
