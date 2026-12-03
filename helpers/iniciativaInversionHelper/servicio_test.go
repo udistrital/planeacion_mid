@@ -219,30 +219,38 @@ func (d definicionFija) Definicion(string) (*Definicion, error) { return d.defin
 
 // Documentos de los usuarios de las pruebas.
 const (
-	responsableDePrueba = "52123456"   // formulador (ASISTENTE_DEPENDENCIA) de dep-1, dep-2, 41 y 42
-	documentoJefe       = "79876543"   // JEFE_DEPENDENCIA de dep-1
-	documentoOAP        = "1012345678" // PLANEACION, de la dependencia 11
-	documentoJefeYOAP   = "80111222"   // JEFE_DEPENDENCIA y ASISTENTE_PLANEACION de dep-1
+	responsableDePrueba     = "52123456"   // formulador (ASISTENTE_DEPENDENCIA) de dep-1, dep-2, 41 y 42; crea las iniciativas de las pruebas
+	documentoOtroFormulador = "52654321"   // ASISTENTE_DEPENDENCIA de dep-1 que no crea las iniciativas de las pruebas
+	documentoJefe           = "79876543"   // JEFE_DEPENDENCIA de dep-1
+	documentoOAP            = "1012345678" // PLANEACION, de la dependencia 11
+	documentoJefeYOAP       = "80111222"   // JEFE_DEPENDENCIA y ASISTENTE_PLANEACION de dep-1
 )
 
 // personasDePrueba son los terceros que conocen las pruebas: documento -> nombre completo.
 var personasDePrueba = map[string]string{
-	responsableDePrueba: "LAURA GOMEZ RIOS",
-	documentoJefe:       "MARTA LOPEZ DIAZ",
-	documentoOAP:        "CARLOS RUIZ PENA",
-	documentoJefeYOAP:   "ANDRES MORA VEGA",
+	responsableDePrueba:     "LAURA GOMEZ RIOS",
+	documentoOtroFormulador: "JUAN PEREZ SOTO",
+	documentoJefe:           "MARTA LOPEZ DIAZ",
+	documentoOAP:            "CARLOS RUIZ PENA",
+	documentoJefeYOAP:       "ANDRES MORA VEGA",
 }
 
 // unidadesDePrueba son las unidades de cada usuario de las pruebas.
 var unidadesDePrueba = map[string][]string{
-	responsableDePrueba: {"dep-1", "dep-2", "41", "42"},
-	documentoJefe:       {"dep-1"},
-	documentoOAP:        {"11"},
-	documentoJefeYOAP:   {"dep-1"},
+	responsableDePrueba:     {"dep-1", "dep-2", "41", "42"},
+	documentoOtroFormulador: {"dep-1"},
+	documentoJefe:           {"dep-1"},
+	documentoOAP:            {"11"},
+	documentoJefeYOAP:       {"dep-1"},
 }
 
+// formulador es el responsable de las iniciativas de las pruebas: crearEnDependencia las crea con él.
 func formulador() Actor {
 	return Actor{Usuario: responsableDePrueba, Roles: []string{RolAsistenteDependencia}}
+}
+
+func otroFormulador() Actor {
+	return Actor{Usuario: documentoOtroFormulador, Roles: []string{RolAsistenteDependencia}}
 }
 
 func jefe() Actor { return Actor{Usuario: documentoJefe, Roles: []string{RolJefeDependencia}} }
@@ -598,7 +606,8 @@ func TestSinPlantillasNoSeCreaLaIniciativa(t *testing.T) {
 // Listado
 // ---------------------------------------------------------------------------
 
-// La OAP ve todas las iniciativas activas; los demás, las de sus unidades.
+// La OAP ve todas las iniciativas activas; los demás, las de sus unidades. Solo el responsable
+// las formula.
 func TestListarNumeraYMuestraACadaUnoLasQueConsulta(t *testing.T) {
 	servicio, repo := nuevoServicioDePrueba(t)
 	desactivada := crearEnDependencia(t, servicio, "dep-1").ID
@@ -621,8 +630,16 @@ func TestListarNumeraYMuestraACadaUnoLasQueConsulta(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(deSuUnidad) != 1 || deSuUnidad[0].ID != activa || deSuUnidad[0].Accion != AccionSubmoduloFormular {
-		t.Fatalf("el Jefe ve solo las de dep-1, y las formula: %+v", deSuUnidad)
+	if len(deSuUnidad) != 1 || deSuUnidad[0].ID != activa || deSuUnidad[0].Accion != AccionSubmoduloConsultar {
+		t.Fatalf("el Jefe ve solo las de dep-1 y, como no las creó, las consulta: %+v", deSuUnidad)
+	}
+
+	suyas, err := servicio.ListarIniciativas(formulador())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(suyas) != 2 || suyas[0].Accion != AccionSubmoduloFormular || suyas[1].Accion != AccionSubmoduloFormular {
+		t.Fatalf("el responsable formula las que creó: %+v", suyas)
 	}
 }
 
@@ -1012,7 +1029,8 @@ func TestRechazoYRetraccion(t *testing.T) {
 	}
 }
 
-// En cada estado solo actúa su carril: los demás consultan.
+// En cada estado solo actúa su carril, y en el del formulador solo el responsable: los demás
+// consultan.
 func TestCadaEstadoLoTrabajaSuCarril(t *testing.T) {
 	servicio, _ := nuevoServicioDePrueba(t)
 	id := crearIniciativaDePrueba(t, servicio).ID
@@ -1030,7 +1048,8 @@ func TestCadaEstadoLoTrabajaSuCarril(t *testing.T) {
 		}
 	}
 	esperado(EstadoIniciativaEnFormulacion, formulador(), true, false, false, AccionEnviar)
-	esperado(EstadoIniciativaEnFormulacion, jefe(), true, false, false, AccionEnviar)
+	esperado(EstadoIniciativaEnFormulacion, otroFormulador(), false, false, false, "")
+	esperado(EstadoIniciativaEnFormulacion, jefe(), false, false, false, "")
 	esperado(EstadoIniciativaEnFormulacion, oap(), false, false, false, "")
 
 	ejecutar(t, servicio, id, AccionEnviar, formulador())
@@ -1046,6 +1065,55 @@ func TestCadaEstadoLoTrabajaSuCarril(t *testing.T) {
 	esperado(EstadoIniciativaEnRevision, formulador(), false, false, false, "")
 	esperado(EstadoIniciativaEnRevision, jefe(), false, false, false, "")
 	esperado(EstadoIniciativaEnRevision, oap(), false, true, true, AccionRechazar)
+}
+
+// Solo el responsable (quien creó la iniciativa) la formula: otro formulador de la misma unidad,
+// con el mismo rol, y el Jefe no la guardan ni la envían mientras se formula o se corrige. El Jefe
+// sí la revisa cuando está Por aprobar, aunque no la haya creado.
+func TestSoloElResponsableFormula(t *testing.T) {
+	servicio, _ := nuevoServicioDePrueba(t)
+	id := crearIniciativaDePrueba(t, servicio).ID
+	formularTodo(t, servicio, id)
+	nombre := iniciativaDeEjemplo(t)["nombre"]
+
+	noFormula := func(actor Actor) {
+		t.Helper()
+		actual, err := servicio.ObtenerSubmodulo(id, "nombre")
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = servicio.GuardarSubmodulo(id, "nombre", SolicitudGuardarSubmodulo{Actor: actor, Version: actual.Submodulo.Version, Datos: nombre})
+		exigirSoloResponsable(t, err)
+		_, err = servicio.EjecutarAccion(id, AccionEnviar, SolicitudAccion{Actor: actor})
+		exigirSoloResponsable(t, err)
+	}
+	for _, actor := range []Actor{otroFormulador(), jefe()} {
+		noFormula(actor)
+		listado, err := servicio.ListarIniciativas(actor)
+		if err != nil || len(listado) != 1 || listado[0].Accion != AccionSubmoduloConsultar {
+			t.Fatalf("%s consulta en el listado la que no creó: %+v %v", actor.Usuario, listado, err)
+		}
+	}
+
+	ejecutar(t, servicio, id, AccionEnviar, formulador())
+	publicarObservacion(t, servicio, id, "nombre", observacion(jefe(), "Precise el nombre."))
+	ejecutar(t, servicio, id, AccionDevolver, jefe())
+
+	guardar(t, servicio, id, "nombre", nombre)
+	noFormula(otroFormulador())
+	ejecutar(t, servicio, id, AccionEnviar, formulador())
+	if resumen := ejecutar(t, servicio, id, AccionAprobar, jefe()); resumen.Estado.Codigo != EstadoIniciativaPorRevisar {
+		t.Fatalf("el Jefe aprueba la que no creó: %+v", resumen.Estado)
+	}
+}
+
+// exigirSoloResponsable exige el 403 de quien quiere formular una iniciativa que no creó.
+func exigirSoloResponsable(t *testing.T, err error) {
+	t.Helper()
+	exigirStatus(t, err, http.StatusForbidden)
+	if mensaje := ComoErrorNegocio(err).Mensaje; !strings.Contains(mensaje, "Solo el responsable de la iniciativa") {
+		t.Fatalf("mensaje = %q", mensaje)
+	}
 }
 
 // Un Jefe no actúa ni consulta las iniciativas de otras unidades.

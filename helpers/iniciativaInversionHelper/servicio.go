@@ -263,9 +263,9 @@ func numerarPorCreacion(planes []Plan) map[string]int {
 // formulador, para una de sus unidades (403 si no) y dentro de las fechas de
 // formulación de esa unidad (409 si no).
 //
-// El plan guarda el documento del responsable (quien la crea) y su nombre en Terceros,
-// que el listado muestra sin volver a consultarlo. Si no se obtiene el nombre, la
-// iniciativa se crea igual, sin él, y el motivo va al log.
+// El plan guarda el documento del responsable (quien la crea, el único que la formula) y
+// su nombre en Terceros, que el listado muestra sin volver a consultarlo. Si no se obtiene
+// el nombre, la iniciativa se crea igual, sin él, y el motivo va al log.
 func (s *Servicio) CrearIniciativa(solicitud SolicitudCrearIniciativa) (*ResumenIniciativa, error) {
 	dependenciaID := strings.TrimSpace(solicitud.DependenciaID)
 	if dependenciaID == "" {
@@ -279,7 +279,7 @@ func (s *Servicio) CrearIniciativa(solicitud SolicitudCrearIniciativa) (*Resumen
 	if err != nil {
 		return nil, err
 	}
-	rol, err := q.rolEn(&CarrilFormulador, dependenciaID)
+	rol, err := q.rolEnUnidad(&CarrilFormulador, dependenciaID)
 	if err != nil {
 		return nil, err
 	}

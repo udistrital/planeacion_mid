@@ -143,6 +143,21 @@ func TestSubirDocumentoEnIniciativaQueNoSePuedeEditar(t *testing.T) {
 	}
 }
 
+// Los anexos los sube solo el responsable: otro formulador de la misma unidad o el Jefe reciben
+// 403 y nada llega al gestor.
+func TestSubirDocumentoSoloElResponsable(t *testing.T) {
+	for _, actor := range []Actor{otroFormulador(), jefe()} {
+		servicio, _, gestor, iniciativaID := servicioConAnexos(t)
+
+		_, err := servicio.SubirDocumento(iniciativaID, "anexos", SolicitudDocumento{Actor: actor, Clave: "carta_presentacion", Nombre: "carta.pdf", Archivo: archivoDePrueba(bytesMinimos)})
+
+		exigirSoloResponsable(t, err)
+		if len(gestor.subidos) != 0 {
+			t.Fatalf("se subió al gestor: %+v", gestor.subidos)
+		}
+	}
+}
+
 // En Por corregir se suben anexos solo a los submódulos que no están aprobados.
 func TestSubirDocumentoEnUnSubmoduloAprobado(t *testing.T) {
 	servicio, repo, gestor, iniciativaID := servicioConAnexos(t)

@@ -6,8 +6,9 @@ import (
 
 // Quién puede qué sobre una iniciativa. Cada carril del diagrama (docs/Máquina de estados -
 // Iniciativas de inversión) es un grupo de roles; en cada estado solo actúan los carriles que la
-// tabla tareasPorEstado (o la transición de la acción) señala, y los demás consultan. Nada se
-// asigna a una persona: actúa cualquier usuario con un rol del carril.
+// tabla tareasPorEstado (o la transición de la acción) señala, y los demás consultan. En el carril
+// del formulador actúa solo el responsable de la iniciativa, quien la creó; en los del Jefe y la
+// OAP actúa cualquier usuario con un rol del carril.
 //
 // Un usuario con varios roles puede todo lo que permita cualquiera de ellos (la suma de sus
 // carriles). Cuando más de uno sirve, firma con el de mayor jerarquía (jerarquiaRoles).
@@ -29,15 +30,19 @@ type Carril struct {
 	roles  []string
 	// soloSusUnidades: el carril actúa solo sobre las iniciativas de las unidades del usuario.
 	soloSusUnidades bool
+	// soloResponsable: el carril actúa solo sobre las iniciativas de las que el usuario es el
+	// responsable (Plan.Responsable, el documento de quien la creó).
+	soloResponsable bool
 }
 
 var (
-	// CarrilFormulador crea, diligencia, corrige y envía las iniciativas de sus unidades.
-	CarrilFormulador = Carril{"formulador", []string{RolJefeDependencia, RolAsistenteDependencia, RolAsistentePlaneacion}, true}
+	// CarrilFormulador crea iniciativas para sus unidades; cada una la diligencia, corrige y envía
+	// solo su responsable.
+	CarrilFormulador = Carril{"formulador", []string{RolJefeDependencia, RolAsistenteDependencia, RolAsistentePlaneacion}, true, true}
 	// CarrilJefe aprueba o devuelve las iniciativas de su unidad cuando están Por aprobar.
-	CarrilJefe = Carril{"jefe de unidad", []string{RolJefeDependencia}, true}
+	CarrilJefe = Carril{"jefe de unidad", []string{RolJefeDependencia}, true, false}
 	// CarrilOAP revisa las iniciativas de todas las unidades.
-	CarrilOAP = Carril{"OAP", []string{RolPlaneacion, RolAsistentePlaneacion}, false}
+	CarrilOAP = Carril{"OAP", []string{RolPlaneacion, RolAsistentePlaneacion}, false, false}
 )
 
 // rolEn devuelve el rol con el que se actúa en el carril: el de mayor jerarquía entre los roles
@@ -133,9 +138,24 @@ func (q *solicitante) esDeSusUnidades(dependenciaID string) (bool, error) {
 	return q.dependencias[strings.TrimSpace(dependenciaID)], q.err
 }
 
-// rolEn devuelve el rol con el que el usuario actúa en el carril sobre una iniciativa de esa
-// dependencia, o "" si no actúa (ningún rol del carril o, si el carril lo exige, no es su unidad).
-func (q *solicitante) rolEn(carril *Carril, dependenciaID string) (string, error) {
+// esResponsable indica si el usuario es el responsable de la iniciativa: quien la creó.
+func (q *solicitante) esResponsable(plan *Plan) bool {
+	return strings.TrimSpace(plan.Responsable) == q.Usuario
+}
+
+// rolEn devuelve el rol con el que el usuario actúa en el carril sobre la iniciativa, o "" si no
+// actúa: ningún rol del carril o, si el carril lo exige, no es su unidad o no es el responsable.
+func (q *solicitante) rolEn(carril *Carril, plan *Plan) (string, error) {
+	if carril != nil && carril.soloResponsable && !q.esResponsable(plan) {
+		return "", nil
+	}
+	return q.rolEnUnidad(carril, plan.DependenciaID)
+}
+
+// rolEnUnidad devuelve el rol con el que el usuario actúa en el carril en esa dependencia, o "" si
+// no actúa (ningún rol del carril o, si el carril lo exige, no es su unidad). No mira el
+// responsable, así que sirve para crear una iniciativa.
+func (q *solicitante) rolEnUnidad(carril *Carril, dependenciaID string) (string, error) {
 	if carril == nil {
 		return "", nil
 	}
@@ -167,9 +187,13 @@ func (q *solicitante) puedeConsultar(dependenciaID string) (bool, error) {
 // autorizar exige que el usuario actúe en el carril sobre la iniciativa y que hoy la unidad de la
 // iniciativa esté dentro de sus fechas de formulación. Devuelve el rol con el que actúa.
 func (s *Servicio) autorizar(q *solicitante, ctx *contextoIniciativa, carril *Carril) (string, error) {
-	rol, err := q.rolEn(carril, ctx.plan.DependenciaID)
+	rol, err := q.rolEn(carril, ctx.plan)
 	if err != nil {
 		return "", err
+	}
+	if rol == "" && carril != nil && carril.soloResponsable && carril.rolEn(q.Roles) != "" && !q.esResponsable(ctx.plan) {
+		return "", errorProhibido("Solo el responsable de la iniciativa, quien la creó, puede formularla; usted puede consultarla.").
+			conDetalle("el usuario %s no es el responsable (%q) de la iniciativa %s", q.Usuario, ctx.plan.Responsable, ctx.plan.ID)
 	}
 	if rol == "" {
 		return "", errorProhibido("Su rol o su unidad no le permiten hacer esto mientras la iniciativa está «%s».", ctx.estado.Nombre).
@@ -208,15 +232,15 @@ func (s *Servicio) permisosDe(q *solicitante, plan *Plan, estado string, estados
 	permisos := Permisos{Acciones: []AccionDisponible{}}
 	tareasDelEstado := tareasPorEstado[estado]
 
-	rolEditar, err := q.rolEn(tareasDelEstado.editar, plan.DependenciaID)
+	rolEditar, err := q.rolEn(tareasDelEstado.editar, plan)
 	if err != nil {
 		return permisos, false, err
 	}
-	rolObservar, err := q.rolEn(tareasDelEstado.observar, plan.DependenciaID)
+	rolObservar, err := q.rolEn(tareasDelEstado.observar, plan)
 	if err != nil {
 		return permisos, false, err
 	}
-	rolAprobar, err := q.rolEn(tareasDelEstado.aprobar, plan.DependenciaID)
+	rolAprobar, err := q.rolEn(tareasDelEstado.aprobar, plan)
 	if err != nil {
 		return permisos, false, err
 	}
@@ -225,7 +249,7 @@ func (s *Servicio) permisosDe(q *solicitante, plan *Plan, estado string, estados
 		if !contiene(t.desde, estado) {
 			continue
 		}
-		rol, err := q.rolEn(&t.carril, plan.DependenciaID)
+		rol, err := q.rolEn(&t.carril, plan)
 		if err != nil {
 			return permisos, false, err
 		}
