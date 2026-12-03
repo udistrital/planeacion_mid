@@ -150,7 +150,7 @@ type Dato struct {
 	Min               *float64          `json:"min,omitempty"`
 	Max               *float64          `json:"max,omitempty"`
 	Decimales         *int              `json:"decimales,omitempty"`
-	Catalogo          string            `json:"catalogo,omitempty"` // en un calculado con desde, el catálogo del que se muestra el nombre (solo cliente)
+	Catalogo          string            `json:"catalogo,omitempty"` // en un calculado, el catálogo del que se muestra el nombre: con desde, el del valor traído (solo cliente); con plantilla, el de cada {clave} (p. ej. la unidad de medida del indicador)
 	DependeDe         string            `json:"depende_de,omitempty"`
 	SinCodigo         bool              `json:"sin_codigo,omitempty"` // catálogo cuyos códigos son ids internos (p. ej. los nodos de un plan): la lista muestra solo el nombre; solo lo usa el cliente
 	Plantilla         string            `json:"plantilla,omitempty"`

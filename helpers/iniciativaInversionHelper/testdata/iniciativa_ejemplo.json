@@ -3,7 +3,7 @@
     "proceso": "Fortalecimiento",
     "objeto": "de la infraestructura tecnológica y de los componentes de transformación digital de la Universidad Distrital Francisco José de Caldas en",
     "localizacion": "Bogotá D.C.",
-    "producto_principal": "2202051"
+    "producto_principal": "2202095"
   },
   "articulacion_pnd": {
     "pdd": { "plan": "pdd-1", "objetivo_estrategico": ["pdd-1-o1"], "estrategia": ["pdd-1-o1-e1"], "programa_intersectorial": ["pdd-1-o1-e1-p1"] },
@@ -435,9 +435,8 @@
       {
         "id": "po-1",
         "origen": "oe-1",
-        "producto": "2202051",
-        "indicador_producto": "Número de sedes",
-        "unidad_medida_producto": "Número",
+        "producto": "2202095",
+        "indicador_producto": "220209500",
         "actividades": [
           {
             "id": "ac-1",
@@ -475,8 +474,7 @@
         "id": "po-2",
         "origen": "oe-2",
         "producto": "2202050",
-        "indicador_producto": "Número de procesos",
-        "unidad_medida_producto": "Número",
+        "indicador_producto": "220205000",
         "actividades": [
           {
             "id": "ac-4",
@@ -502,9 +500,8 @@
       {
         "id": "po-3",
         "origen": "oe-3",
-        "producto": "2202054",
-        "indicador_producto": "Sistemas de información implementados",
-        "unidad_medida_producto": "Número",
+        "producto": "2202096",
+        "indicador_producto": "220209600",
         "actividades": [
           {
             "id": "ac-6",

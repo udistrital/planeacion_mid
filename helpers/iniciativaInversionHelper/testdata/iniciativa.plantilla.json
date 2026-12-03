@@ -948,13 +948,13 @@
                 },
                 {
                   "nombre": "Indicador de producto",
-                  "descripcion": "Indicador principal con el que se mide el producto (por ejemplo, número de sedes dotadas).",
-                  "dato": { "clave": "indicador_producto", "type": "input", "required": "true", "maxlength": 300 }
+                  "descripcion": "Indicador con el que se mide el producto, entre los del catálogo de productos para el producto elegido.",
+                  "dato": { "clave": "indicador_producto", "type": "catalogo", "required": "true", "catalogo": "indicadores_producto", "depende_de": "producto" }
                 },
                 {
                   "nombre": "Unidad de medida",
-                  "descripcion": "Unidad en que se mide el indicador del producto.",
-                  "dato": { "clave": "unidad_medida_producto", "type": "catalogo", "required": "true", "catalogo": "unidades_medida_cadena_valor" }
+                  "descripcion": "Unidad en que se mide el indicador elegido; se trae del catálogo de productos.",
+                  "dato": { "clave": "unidad_medida_producto", "type": "calculado", "required": "false", "plantilla": "{indicador_producto}", "catalogo": "unidades_medida_indicador" }
                 },
                 {
                   "nombre": "Actividades",

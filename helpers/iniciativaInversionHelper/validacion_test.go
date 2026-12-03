@@ -62,6 +62,36 @@ func TestElMunicipioDebePertenecerAlDepartamentoElegido(t *testing.T) {
 	exigirError(t, errores, "ubicacion.municipio", "no pertenece")
 }
 
+// En Cadena de valor, el indicador se elige entre los del producto de la sección.
+func TestElIndicadorDebeSerDelProductoElegido(t *testing.T) {
+	iniciativa := iniciativaDeEjemplo(t)
+	filaConID(t, filasEn(t, iniciativa["cadena_valor"], "productos_por_objetivo"), "po-1")["indicador_producto"] = "220205000" // es del producto 2202050
+
+	errores := validarIniciativa(t, definicionDePrueba(t), iniciativa)["cadena_valor"]
+	exigirError(t, errores, "productos_por_objetivo[po-1].indicador_producto", "no pertenece")
+}
+
+// La unidad de medida del producto es la del indicador elegido (catálogo unidades_medida_indicador):
+// se calcula y no cuenta lo que mande el cliente.
+func TestLaUnidadDeMedidaDelProductoEsLaDelIndicador(t *testing.T) {
+	unidadCon := func(indicador interface{}) interface{} {
+		t.Helper()
+		seccion := Datos{"id": "po-1", "origen": "oe-1", "producto": "2202095", "indicador_producto": indicador, "unidad_medida_producto": "Kilómetros"}
+		submodulo := definicionDePrueba(t).Submodulo("cadena_valor")
+		normalizado := NuevoNormalizador(catalogosDePrueba()).Normalizar(submodulo, Datos{"productos_por_objetivo": []interface{}{seccion}})
+		return filaConID(t, filasEn(t, normalizado, "productos_por_objetivo"), "po-1")["unidad_medida_producto"]
+	}
+
+	if unidad := unidadCon("220209500"); unidad != "Número" {
+		t.Fatalf("con indicador, su unidad de medida: %v", unidad)
+	}
+	for _, indicador := range []interface{}{nil, "", "999999999"} {
+		if unidad := unidadCon(indicador); unidad != "" {
+			t.Fatalf("con indicador %v no hay unidad de medida: %v", indicador, unidad)
+		}
+	}
+}
+
 func TestElSectorYElProgramaDelPlanNacionalSonTextoFijo(t *testing.T) {
 	iniciativa := iniciativaDeEjemplo(t)
 	iniciativa["articulacion_pnd"]["pnd"] = map[string]interface{}{"sector": "45", "programa": "4599"}

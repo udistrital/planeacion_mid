@@ -183,13 +183,35 @@ func (n *Normalizador) matriz(nodo *Nodo, valor interface{}) Datos {
 
 var patronMarcador = regexp.MustCompile(`\{([a-z0-9_]+)\}`)
 
-// calcular resuelve la plantilla del campo con los valores visibles de sus hermanos.
+// calcular resuelve la plantilla del campo con los valores visibles de sus hermanos. Si el campo
+// tiene catalogo, cada valor se busca en ese catálogo en lugar del catálogo del hermano (p. ej. la
+// unidad de medida del indicador de producto elegido).
 func (n *Normalizador) calcular(nodo *Nodo, hermanos []*Nodo, valores Datos) string {
 	texto := patronMarcador.ReplaceAllStringFunc(nodo.Dato.Plantilla, func(marcador string) string {
 		clave := marcador[1 : len(marcador)-1]
+		if nodo.Dato.Catalogo != "" {
+			return n.nombreEnCatalogo(nodo.Dato.Catalogo, valores[clave])
+		}
 		return n.textoVisible(buscarNodo(hermanos, clave), valores[clave])
 	})
 	return transformar(nodo, texto)
+}
+
+// nombreEnCatalogo es el nombre del elemento con ese código en el catálogo; vacío si el código no
+// está o si el catálogo no se pudo consultar.
+func (n *Normalizador) nombreEnCatalogo(nombre string, valor interface{}) string {
+	codigo := textoPlano(valor)
+	if codigo == "" {
+		return ""
+	}
+	catalogo, err := n.catalogos.Catalogo(nombre)
+	if err != nil {
+		return ""
+	}
+	if item, existe := catalogo.Buscar(codigo); existe {
+		return item.Nombre
+	}
+	return ""
 }
 
 // transformar quita espacios sobrantes y aplica la transformación del campo (p. ej. mayúsculas).
