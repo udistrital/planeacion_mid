@@ -400,7 +400,7 @@ func ConsultarFechasIniciativasFormulacion(body map[string]interface{}) map[stri
 }
 
 // idTipoSeguimientoIniciativas devuelve el _id del tipo de seguimiento FIPI_SP («Formulación de
-// Iniciativas de Inversión», lo crea cargar-estados.js). Sin él responde 404.
+// Iniciativas para Proyectos de Inversión», lo crea cargar-estados.js). Sin él responde 404.
 func idTipoSeguimientoIniciativas(funcion string) string {
 	var respuesta map[string]interface{}
 	var tipos []map[string]interface{}

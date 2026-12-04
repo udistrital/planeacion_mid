@@ -1948,10 +1948,10 @@ func (c *FormulacionController) Planes() {
 	var respuestaTipoPlan map[string]interface{}
 	var tipoPlanExcluido []map[string]interface{}
 
-	// Las plantillas de iniciativas de inversión (IPI_SP) no se construyen aquí: se quitan de la lista.
+	// Las plantillas de iniciativas para proyectos de inversión (IPI_SP) no se construyen aquí: se quitan de la lista.
 	// Si el tipo no existe en el ambiente, no hay plantillas que quitar y la lista sale completa.
 	if err := request.GetJson(beego.AppConfig.String("PlanesService")+"/tipo-plan?query=codigo_abreviacion:IPI_SP", &respuestaTipoPlan); err != nil {
-		panic(map[string]interface{}{"funcion": "Planes", "err": "Error consultando el tipo de plan de iniciativas de inversión", "status": "502", "log": err})
+		panic(map[string]interface{}{"funcion": "Planes", "err": "Error consultando el tipo de plan de iniciativas para proyectos de inversión", "status": "502", "log": err})
 	}
 	helpers.LimpiezaRespuestaRefactor(respuestaTipoPlan, &tipoPlanExcluido)
 	idTipoPlanIniciativa := formulacionhelper.IDPrimerTipoPlan(tipoPlanExcluido)

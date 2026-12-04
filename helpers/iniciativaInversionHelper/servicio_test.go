@@ -35,8 +35,8 @@ func nuevoRepoMemoria() *repoMemoria {
 		submodulos: map[string]*SubmoduloIniciativa{},
 		periodos:   []map[string]interface{}{periodoDeFormulacion(-30, 30, "dep-1", "dep-2", "41", "42")},
 		catalogos: map[string][]Estado{
-			RecursoTipoSeguimiento: {estado(tipoSeguimientoDePrueba, CodigoTipoSeguimientoFormulacion, "Formulación de Iniciativas de Inversión")},
-			RecursoTipoPlan:        {estado(tipoPlanDePrueba, CodigoTipoPlanIniciativa, "Iniciativa de inversión")},
+			RecursoTipoSeguimiento: {estado(tipoSeguimientoDePrueba, CodigoTipoSeguimientoFormulacion, "Formulación de Iniciativas para Proyectos de Inversión")},
+			RecursoTipoPlan:        {estado(tipoPlanDePrueba, CodigoTipoPlanIniciativa, "Iniciativa para proyecto de inversión")},
 			RecursoEstadoPlan: {
 				estado("ep-sf", EstadoIniciativaSinFormular, "Sin formular"),
 				estado("ep-ef", EstadoIniciativaEnFormulacion, "En formulación"),

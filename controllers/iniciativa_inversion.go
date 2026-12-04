@@ -81,7 +81,7 @@ func (c *IniciativaInversionController) ObtenerUnidades() {
 
 // ListarPlantillas ...
 // @Title ListarPlantillas
-// @Description Plantillas (construcciones) activas de iniciativas de inversión
+// @Description Plantillas (construcciones) activas de iniciativas para proyectos de inversión
 // @Success 200 {object} []iniciativaInversionHelper.PlantillaResumen
 // @Failure 502 Error consultando planes_crud
 // @router /plantillas [get]

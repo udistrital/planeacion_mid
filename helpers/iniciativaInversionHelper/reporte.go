@@ -16,12 +16,12 @@ import (
 
 // El reporte de una iniciativa aprobada es un PDF con todo lo diligenciado. Cuando queda aprobada, el
 // mid arma sus datos (armado_reporte.go), plantillas_mid llena con ellos la plantilla registrada en
-// plantillas_crud (docs/Plantilla PDF - Iniciativas de inversión.html) y la convierte en PDF, y el PDF
+// plantillas_crud (docs/Plantilla PDF - Iniciativas para proyectos de inversión.html) y la convierte en PDF, y el PDF
 // se sube al gestor documental; su enlace queda en el documento_id del plan. Se genera una sola vez,
 // porque después de aprobada nadie edita la iniciativa.
 
 // nombreArchivoReporte es el nombre del PDF en el gestor documental y en el visor.
-const nombreArchivoReporte = "Iniciativa de inversión aprobada.pdf"
+const nombreArchivoReporte = "Iniciativa aprobada.pdf"
 
 // mensajeReporte es lo que ve el usuario cuando el reporte no se pudo generar.
 const mensajeReporte = "No se pudo generar el reporte de la iniciativa. Intente de nuevo más tarde."
@@ -128,7 +128,7 @@ func (s *Servicio) generarReporte(ctx *contextoIniciativa) (*ReporteIniciativa, 
 	}
 	archivo, err := s.gestor.Subir(DocumentoGestor{
 		Nombre:      nombreArchivoReporte,
-		Descripcion: "Reporte de la iniciativa de inversión aprobada " + ctx.plan.ID,
+		Descripcion: "Reporte de la iniciativa aprobada " + ctx.plan.ID,
 		Contenido:   pdf,
 	})
 	if err != nil {

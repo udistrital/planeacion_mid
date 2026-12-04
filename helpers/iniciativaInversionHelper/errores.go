@@ -11,7 +11,7 @@ import (
 const (
 	mensajeErrorInterno      = "Ocurrió un error inesperado. Intente de nuevo más tarde."
 	mensajeServicio          = "No fue posible consultar la información en este momento. Intente de nuevo más tarde."
-	mensajeConfiguracion     = "El módulo de iniciativas de inversión no está configurado por completo. Comuníquese con el administrador del sistema."
+	mensajeConfiguracion     = "El módulo de iniciativas para proyectos de inversión no está configurado por completo. Comuníquese con el administrador del sistema."
 	mensajeSolicitudInvalida = "No fue posible procesar la solicitud. Recargue la página e intente de nuevo."
 )
 

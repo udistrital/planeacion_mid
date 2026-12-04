@@ -6,10 +6,10 @@ import (
 )
 
 // Códigos del tipo de plan y de los estados (catálogos tipo-plan, estado-plan y
-// estado-submodulo de planes_crud). Son propios de las iniciativas de inversión
+// estado-submodulo de planes_crud). Son propios de las iniciativas para proyectos de inversión
 // para no mezclarse con los proyectos MACRO (PRI_SP) ni con Formulación.
 //
-// El flujo está en docs/Máquina de estados - Iniciativas de inversión.md:
+// El flujo está en docs/Máquina de estados - Iniciativas para proyectos de inversión.md:
 //
 //	Sin formular → En formulación → Por aprobar → Por revisar OAP → En revisión OAP
 //	En revisión OAP → Aprobado, si todos los submódulos quedan aprobados

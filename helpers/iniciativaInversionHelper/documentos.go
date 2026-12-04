@@ -108,7 +108,7 @@ func (s *Servicio) SubirDocumento(iniciativaID, claveSubmodulo string, solicitud
 	}
 	archivo, err := s.gestor.Subir(DocumentoGestor{
 		Nombre:      nombre,
-		Descripcion: fmt.Sprintf("%s de la iniciativa de inversión %s", campo.Nombre, iniciativaID),
+		Descripcion: fmt.Sprintf("%s de la iniciativa %s", campo.Nombre, iniciativaID),
 		Contenido:   solicitud.Archivo,
 	})
 	if err != nil {

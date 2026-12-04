@@ -83,7 +83,7 @@ func TestSubirDocumentoRespondeLaReferenciaSinCambiarElSubmodulo(t *testing.T) {
 		t.Fatalf("fecha %q: %v", referencia.Fecha, err)
 	}
 	if len(gestor.subidos) != 1 || gestor.subidos[0].Nombre != "Cotización.PDF" || gestor.subidos[0].Contenido != archivoDePrueba(bytesMinimos) ||
-		gestor.subidos[0].Descripcion != "archivo de la iniciativa de inversión "+iniciativaID {
+		gestor.subidos[0].Descripcion != "archivo de la iniciativa "+iniciativaID {
 		t.Fatalf("subidos al gestor = %+v", gestor.subidos)
 	}
 	despues, err := servicio.ObtenerSubmodulo(iniciativaID, "anexos")

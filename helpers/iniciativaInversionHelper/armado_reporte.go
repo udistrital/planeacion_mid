@@ -12,7 +12,7 @@ import (
 )
 
 // Datos del reporte de una iniciativa aprobada: lo que recorre la plantilla del PDF (docs/Plantilla
-// PDF - Iniciativas de inversión.html). Son genéricos: módulos, submódulos y bloques (un texto, pares
+// PDF - Iniciativas para proyectos de inversión.html). Son genéricos: módulos, submódulos y bloques (un texto, pares
 // etiqueta-valor o una tabla), armados con la plantilla de construcción de la iniciativa, así que la
 // plantilla del PDF no nombra submódulos ni campos. Los valores van como texto listo para mostrar:
 // cifras en español, catálogos como en el formulario («código - nombre», o solo el nombre si el código

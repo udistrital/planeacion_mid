@@ -16,10 +16,10 @@ import (
 
 const (
 	aplicativoPlaneacion    = "idPlaneacion"
-	nombreIniciativaInicial = "Iniciativa de inversión sin nombre"
+	nombreIniciativaInicial = "Iniciativa sin nombre"
 )
 
-// Servicio reúne los casos de uso de las iniciativas de inversión.
+// Servicio reúne los casos de uso de las iniciativas para proyectos de inversión.
 type Servicio struct {
 	repo         Repositorio
 	definiciones FuenteDefiniciones
@@ -129,7 +129,7 @@ func (s *Servicio) plantillaVigente() (string, error) {
 		return "", err
 	}
 	if len(plantillas) == 0 {
-		return "", errorConflicto("No hay una plantilla de iniciativas de inversión disponible para crear la iniciativa. Comuníquese con el administrador del sistema.").
+		return "", errorConflicto("No hay una plantilla de iniciativas para proyectos de inversión disponible para crear la iniciativa. Comuníquese con el administrador del sistema.").
 			conDetalle("no hay plantillas %s activas con submódulos. Se carga con database local/construccion-proyecto-inversion/cargar-construccion.js.", CodigoTipoPlanIniciativa)
 	}
 	return plantillas[0].ID, nil
@@ -325,7 +325,7 @@ func (s *Servicio) CrearIniciativa(solicitud SolicitudCrearIniciativa) (*Resumen
 		return nil, err
 	}
 	if definicion.TipoPlanID != tipo.ID {
-		return nil, errorSolicitud("La plantilla indicada no es de iniciativas de inversión.").
+		return nil, errorSolicitud("La plantilla indicada no es de iniciativas para proyectos de inversión.").
 			conDetalle("la plantilla %s tiene tipo_plan_id %s y se esperaba %s", plantillaID, definicion.TipoPlanID, tipo.ID)
 	}
 	submodulos := definicion.Submodulos()
@@ -351,7 +351,7 @@ func (s *Servicio) CrearIniciativa(solicitud SolicitudCrearIniciativa) (*Resumen
 	}
 	creado, err := s.repo.CrearPlan(Plan{
 		Nombre:            nombre,
-		Descripcion:       "Iniciativa de inversión formulada con la plantilla «" + definicion.Nombre + "»",
+		Descripcion:       "Iniciativa formulada con la plantilla «" + definicion.Nombre + "»",
 		TipoPlanID:        tipo.ID,
 		AplicativoID:      aplicativoPlaneacion,
 		Responsable:       responsable,

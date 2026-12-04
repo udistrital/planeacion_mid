@@ -5,7 +5,7 @@ import (
 )
 
 // Quién puede qué sobre una iniciativa. Cada carril del diagrama (docs/Máquina de estados -
-// Iniciativas de inversión) es un grupo de roles; en cada estado solo actúan los carriles que la
+// Iniciativas para proyectos de inversión) es un grupo de roles; en cada estado solo actúan los carriles que la
 // tabla tareasPorEstado (o la transición de la acción) señala, y los demás consultan. En el carril
 // del formulador actúa solo el responsable de la iniciativa, quien la creó; en los del Jefe y la
 // OAP actúa cualquier usuario con un rol del carril.

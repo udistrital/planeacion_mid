@@ -21,7 +21,7 @@ func (c *FormulacionIniciativasController) URLMapping() {
 
 // DefinirFechasIniciativas ...
 // @Title DefinirFechasIniciativas
-// @Description Peticion POST para definir fechas en iniciativas de proyectos de inversión para los procesos de formulación
+// @Description Peticion POST para definir las fechas de formulación de iniciativas para proyectos de inversión
 // @Param	body		body 	{}	true		"body for Project content"
 // @Success 200 {object} models.Formulacion
 // @Failure 400 bad request
@@ -55,7 +55,7 @@ func (c *FormulacionIniciativasController) DefinirFechasIniciativas() {
 
 // ConsultarFechasIniciativas ...
 // @Title ConsultarFechasIniciativas
-// @Description Peticion POST para consultar las fechas de formulación de iniciativas de proyectos de inversión de una unidad
+// @Description Peticion POST para consultar las fechas de formulación de iniciativas para proyectos de inversión de una unidad
 // @Param	body		body	{}	true		"body for Project content"
 // @Success 200 {object}
 // @Failure 400 bad request

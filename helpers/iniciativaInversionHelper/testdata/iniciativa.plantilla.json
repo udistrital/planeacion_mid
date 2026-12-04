@@ -1,10 +1,10 @@
 {
-  "version": "Iniciativas de Inversión v1.0",
+  "version": "Iniciativas para Proyectos de Inversión v1.0",
   "tipo_plan": {
     "codigo_abreviacion": "IPI_SP"
   },
   "plan": {
-    "nombre": "Iniciativa de inversión",
+    "nombre": "Iniciativa para proyecto de inversión",
     "descripcion": "Plantilla del instrumento de formulación de iniciativas para proyectos de inversión"
   },
   "nodos": [
