@@ -32,7 +32,9 @@ func servicioIniciativas() *iniciativaInversionHelper.Servicio {
 		servicioIniciativa = iniciativaInversionHelper.NuevoServicioPorDefecto(
 			beego.AppConfig.String("PlanesService"), beego.AppConfig.String("TercerosService"),
 			beego.AppConfig.String("OikosService"), beego.AppConfig.String("GestorDocumental"),
-			beego.AppConfig.String("AutenticacionService"))
+			beego.AppConfig.String("AutenticacionService")).
+			ConReporte(iniciativaInversionHelper.NuevoClientePlantillas(beego.AppConfig.String("PlantillasMidService")),
+				beego.AppConfig.String("PlantillaReporteIniciativa"))
 	})
 	return servicioIniciativa
 }
@@ -52,6 +54,7 @@ func (c *IniciativaInversionController) URLMapping() {
 	c.Mapping("CrearIniciativa", c.CrearIniciativa)
 	c.Mapping("ObtenerIniciativa", c.ObtenerIniciativa)
 	c.Mapping("ObtenerDestinatarios", c.ObtenerDestinatarios)
+	c.Mapping("ObtenerReporte", c.ObtenerReporte)
 	c.Mapping("ObtenerDefinicion", c.ObtenerDefinicion)
 	c.Mapping("ObtenerSubmodulo", c.ObtenerSubmodulo)
 	c.Mapping("GuardarSubmodulo", c.GuardarSubmodulo)
@@ -152,6 +155,24 @@ func (c *IniciativaInversionController) ObtenerDestinatarios() {
 	defer helpers.ErrorController(c.Controller, "IniciativaInversionController")
 	destinatarios, err := servicioIniciativas().Destinatarios(c.Ctx.Input.Param(":id"), c.actorDeConsulta())
 	c.responder(http.StatusOK, destinatarios, err)
+}
+
+// ObtenerReporte ...
+// @Title ObtenerReporte
+// @Description Reporte en PDF de la iniciativa aprobada: el enlace del archivo en el gestor documental y su nombre. Se genera al aprobarla; si entonces falló, se genera ahora
+// @Param	id	path	string	true	"Id de la iniciativa"
+// @Param	usuario	query	string	true	"Documento del usuario"
+// @Param	roles	query	string	true	"Roles del usuario separados por coma"
+// @Success 200 {object} iniciativaInversionHelper.ReporteIniciativa
+// @Failure 403 La iniciativa es de una unidad que el usuario no consulta
+// @Failure 404 No existe
+// @Failure 409 La iniciativa no está aprobada
+// @Failure 502 Error en plantillas_mid o en el gestor documental
+// @router /iniciativas/:id/reporte [get]
+func (c *IniciativaInversionController) ObtenerReporte() {
+	defer helpers.ErrorController(c.Controller, "IniciativaInversionController")
+	reporte, err := servicioIniciativas().Reporte(c.Ctx.Input.Param(":id"), c.actorDeConsulta())
+	c.responder(http.StatusOK, reporte, err)
 }
 
 // ObtenerDefinicion ...

@@ -495,6 +495,15 @@ func init() {
 
 	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
 		beego.ControllerComments{
+			Method:           "ObtenerReporte",
+			Router:           "/iniciativas/:id/reporte",
+			AllowHTTPMethods: []string{"get"},
+			MethodParams:     param.Make(),
+			Filters:          nil,
+			Params:           nil})
+
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+		beego.ControllerComments{
 			Method:           "ObtenerSubmodulo",
 			Router:           "/iniciativas/:id/submodulos/:clave",
 			AllowHTTPMethods: []string{"get"},

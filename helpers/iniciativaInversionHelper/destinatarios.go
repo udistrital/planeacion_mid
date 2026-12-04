@@ -70,13 +70,8 @@ func (s *Servicio) Destinatarios(iniciativaID string, actor Actor) (*Destinatari
 	if err != nil {
 		return nil, err
 	}
-	visible, err := q.puedeConsultar(ctx.plan.DependenciaID)
-	if err != nil {
+	if err := exigirConsulta(q, ctx.plan); err != nil {
 		return nil, err
-	}
-	if !visible {
-		return nil, errorProhibido("Solo puede consultar las iniciativas de sus unidades.").
-			conDetalle("el usuario %s con roles %v no ve la dependencia %s de la iniciativa %s", q.Usuario, q.Roles, ctx.plan.DependenciaID, ctx.plan.ID)
 	}
 	switch ctx.estado.Codigo {
 	case EstadoIniciativaPorAprobar:

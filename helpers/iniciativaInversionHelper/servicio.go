@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -44,6 +45,14 @@ type Servicio struct {
 	// destinatarios.go).
 	personas FuentePersonas
 	roles    FuenteRolesUsuario
+
+	// plantillas (plantillas_mid) convierte en PDF la plantilla plantillaReporte con los datos de una
+	// iniciativa aprobada (ver reporte.go). candadosReporte evita generar dos veces el de una
+	// iniciativa, y segundoPlano ejecuta la generación que sigue a la aprobación.
+	plantillas       RenderizadorPlantillas
+	plantillaReporte string
+	candadosReporte  sync.Map
+	segundoPlano     func(tarea func())
 }
 
 // duracionCacheUnidades es cuánto se guardan en memoria las unidades y los roles de un usuario.
@@ -59,6 +68,7 @@ func NuevoServicio(repo Repositorio, definiciones FuenteDefiniciones, catalogos 
 		sistema:      nuevosCatalogosSistema(repo),
 		normalizador: NuevoNormalizador(catalogos),
 		validador:    NuevoValidador(catalogos),
+		segundoPlano: func(tarea func()) { go tarea() },
 	}
 }
 
@@ -190,6 +200,7 @@ func (s *Servicio) ListarIniciativas(actor Actor) ([]IniciativaListado, error) {
 			Estado:            estado,
 			Accion:            accionEnListado(permisos),
 			FueraDeFechas:     fueraDeFechas,
+			VerReporte:        permisos.VerReporte,
 			FechaCreacion:     plan.FechaCreacion,
 		})
 	}
@@ -394,13 +405,8 @@ func (s *Servicio) Resumen(iniciativaID string, actor Actor) (*ResumenIniciativa
 	if err != nil {
 		return nil, err
 	}
-	visible, err := q.puedeConsultar(ctx.plan.DependenciaID)
-	if err != nil {
+	if err := exigirConsulta(q, ctx.plan); err != nil {
 		return nil, err
-	}
-	if !visible {
-		return nil, errorProhibido("Solo puede consultar las iniciativas de sus unidades.").
-			conDetalle("el usuario %s con roles %v no ve la dependencia %s de la iniciativa %s", q.Usuario, q.Roles, ctx.plan.DependenciaID, ctx.plan.ID)
 	}
 	codigos, err := ctx.codigosEstadoSubmodulos(s.sistema)
 	if err != nil {
@@ -653,7 +659,8 @@ func (s *Servicio) RevisarSubmodulo(iniciativaID, clave string, solicitud Solici
 // (EstadoTrasRevision) y devuelve el estado al que pasó, o nil si no cambió. Relee la iniciativa
 // para ver los veredictos de todos los revisores: si dos dan a la vez los dos últimos, el segundo
 // la encuentra ya fuera de En revisión OAP y no hace nada. Si falla, el veredicto ya quedó: solo
-// se avisa en el log, y el cambio se aplica con el siguiente veredicto.
+// se avisa en el log, y el cambio se aplica con el siguiente veredicto. Si queda Aprobado, genera
+// su reporte (ver reporte.go).
 func (s *Servicio) cerrarRevision(iniciativaID string) *Estado {
 	ctx, err := s.cargarIniciativa(iniciativaID)
 	if err != nil {
@@ -676,6 +683,9 @@ func (s *Servicio) cerrarRevision(iniciativaID string) *Estado {
 	if err != nil {
 		logs.Warn("iniciativaInversion: no se pudo cerrar la revisión de la iniciativa %s: %v", iniciativaID, err)
 		return nil
+	}
+	if destino == EstadoIniciativaAprobada {
+		s.generarReporteAlAprobar(ctx)
 	}
 	return &estado
 }

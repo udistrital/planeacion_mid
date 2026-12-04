@@ -853,7 +853,7 @@
                 {
                   "nombre": "Municipio",
                   "descripcion": "Municipio del departamento seleccionado.",
-                  "dato": { "clave": "municipio", "type": "catalogo", "required": "true", "catalogo": "municipios", "depende_de": "departamento" }
+                  "dato": { "clave": "municipio", "type": "catalogo", "required": "true", "catalogo": "municipios", "depende_de": "departamento", "sin_codigo": true }
                 },
                 {
                   "nombre": "Centro poblado",

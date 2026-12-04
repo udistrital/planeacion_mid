@@ -184,6 +184,19 @@ func (q *solicitante) puedeConsultar(dependenciaID string) (bool, error) {
 	return q.esDeSusUnidades(dependenciaID)
 }
 
+// exigirConsulta responde 403 si el usuario no puede abrir la iniciativa.
+func exigirConsulta(q *solicitante, plan *Plan) error {
+	visible, err := q.puedeConsultar(plan.DependenciaID)
+	if err != nil {
+		return err
+	}
+	if !visible {
+		return errorProhibido("Solo puede consultar las iniciativas de sus unidades.").
+			conDetalle("el usuario %s con roles %v no ve la dependencia %s de la iniciativa %s", q.Usuario, q.Roles, plan.DependenciaID, plan.ID)
+	}
+	return nil
+}
+
 // autorizar exige que el usuario actúe en el carril sobre la iniciativa y que hoy la unidad de la
 // iniciativa esté dentro de sus fechas de formulación. Devuelve el rol con el que actúa.
 func (s *Servicio) autorizar(q *solicitante, ctx *contextoIniciativa, carril *Carril) (string, error) {
@@ -229,7 +242,7 @@ const (
 // y el segundo valor es true. estadosSubmodulos sirve para saber si cada acción está habilitada
 // (con nil, las acciones salen sin evaluar sus requisitos, como en el listado).
 func (s *Servicio) permisosDe(q *solicitante, plan *Plan, estado string, estadosSubmodulos []string, fechas *fechasDeConsulta) (Permisos, bool, error) {
-	permisos := Permisos{Acciones: []AccionDisponible{}}
+	permisos := Permisos{Acciones: []AccionDisponible{}, VerReporte: estado == EstadoIniciativaAprobada}
 	tareasDelEstado := tareasPorEstado[estado]
 
 	rolEditar, err := q.rolEn(tareasDelEstado.editar, plan)

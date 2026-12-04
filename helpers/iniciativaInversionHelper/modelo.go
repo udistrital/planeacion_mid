@@ -279,7 +279,8 @@ type Totales struct {
 // reenvía completo porque PUT /plan/:id del crud valida el documento entero. En
 // una iniciativa, Responsable es el documento de quien la creó y ResponsableNombre,
 // su nombre en Terceros al crearla (vacío si no se obtuvo). MotivoRechazo es el motivo
-// del último rechazo de la OAP.
+// del último rechazo de la OAP y DocumentoID, el enlace en el gestor documental del
+// reporte de la iniciativa aprobada (ver reporte.go).
 type Plan struct {
 	ID                string `json:"_id,omitempty"`
 	Nombre            string `json:"nombre"`
@@ -294,6 +295,7 @@ type Plan struct {
 	DependenciaID     string `json:"dependencia_id,omitempty"`
 	EstadoPlanID      string `json:"estado_plan_id,omitempty"`
 	MotivoRechazo     string `json:"motivo_rechazo,omitempty"`
+	DocumentoID       string `json:"documento_id,omitempty"`
 	VigenciaAplica    string `json:"vigencia_aplica,omitempty"`
 	FechaCreacion     string `json:"fecha_creacion,omitempty"`
 	FechaModificacion string `json:"fecha_modificacion,omitempty"`
@@ -442,6 +444,7 @@ type PlantillaResumen struct {
 //   - Accion: lo que quien consulta hace con ella: formular, revisar o consultar.
 //   - FueraDeFechas: quien consulta tendría algo que hacer en este estado, pero hoy no hay
 //     fechas de formulación habilitadas para la unidad, así que solo la consulta.
+//   - VerReporte: abre el reporte en PDF (cuando está aprobada), como en la vista general.
 type IniciativaListado struct {
 	ID                string `json:"id"`
 	Numero            int    `json:"numero"`
@@ -452,6 +455,7 @@ type IniciativaListado struct {
 	Estado            Estado `json:"estado"`
 	Accion            string `json:"accion"`
 	FueraDeFechas     bool   `json:"fuera_de_fechas"`
+	VerReporte        bool   `json:"ver_reporte"`
 	FechaCreacion     string `json:"fecha_creacion"`
 }
 
@@ -496,11 +500,13 @@ type ResumenIniciativa struct {
 //   - Editar: guarda los submódulos no aprobados y sube anexos (el formulador, mientras formula o corrige).
 //   - Observar: publica observaciones, que dejan el submódulo Con observaciones (el Jefe y la OAP, cuando revisan).
 //   - AprobarSubmodulos: da el veredicto Aprobado (la OAP, cuando revisa).
+//   - VerReporte: abre el reporte en PDF (quien la consulta, cuando está aprobada).
 //   - Acciones: las acciones de su carril en este estado, habilitadas o con el motivo por el que no.
 type Permisos struct {
 	Editar            bool               `json:"editar"`
 	Observar          bool               `json:"observar"`
 	AprobarSubmodulos bool               `json:"aprobar_submodulos"`
+	VerReporte        bool               `json:"ver_reporte"`
 	Acciones          []AccionDisponible `json:"acciones"`
 }
 
