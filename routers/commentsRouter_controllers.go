@@ -412,25 +412,7 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:FormulacionIniciativasController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:FormulacionIniciativasController"],
-		beego.ControllerComments{
-			Method:           "ConsultarFechasIniciativas",
-			Router:           "/consultar_fechas_iniciativa",
-			AllowHTTPMethods: []string{"post"},
-			MethodParams:     param.Make(),
-			Filters:          nil,
-			Params:           nil})
-
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:FormulacionIniciativasController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:FormulacionIniciativasController"],
-		beego.ControllerComments{
-			Method:           "DefinirFechasIniciativas",
-			Router:           "/habilitar_fechas_iniciativa",
-			AllowHTTPMethods: []string{"post"},
-			MethodParams:     param.Make(),
-			Filters:          nil,
-			Params:           nil})
-
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "ObtenerCatalogo",
 			Router:           "/catalogos/:nombre",
@@ -439,7 +421,25 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
+		beego.ControllerComments{
+			Method:           "ConsultarFechasFormulacion",
+			Router:           "/fechas-formulacion",
+			AllowHTTPMethods: []string{"get"},
+			MethodParams:     param.Make(),
+			Filters:          nil,
+			Params:           nil})
+
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
+		beego.ControllerComments{
+			Method:           "HabilitarFechasFormulacion",
+			Router:           "/fechas-formulacion",
+			AllowHTTPMethods: []string{"put"},
+			MethodParams:     param.Make(),
+			Filters:          nil,
+			Params:           nil})
+
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "ListarIniciativas",
 			Router:           "/iniciativas",
@@ -448,7 +448,7 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "CrearIniciativa",
 			Router:           "/iniciativas",
@@ -457,7 +457,7 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "ObtenerIniciativa",
 			Router:           "/iniciativas/:id",
@@ -466,7 +466,7 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "EjecutarAccion",
 			Router:           "/iniciativas/:id/acciones/:accion",
@@ -475,7 +475,7 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "ObtenerDefinicion",
 			Router:           "/iniciativas/:id/definicion",
@@ -484,7 +484,7 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "ObtenerDestinatarios",
 			Router:           "/iniciativas/:id/destinatarios",
@@ -493,7 +493,7 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "ObtenerReporte",
 			Router:           "/iniciativas/:id/reporte",
@@ -502,7 +502,7 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "ObtenerSubmodulo",
 			Router:           "/iniciativas/:id/submodulos/:clave",
@@ -511,7 +511,7 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "GuardarSubmodulo",
 			Router:           "/iniciativas/:id/submodulos/:clave",
@@ -520,7 +520,7 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "SubirDocumento",
 			Router:           "/iniciativas/:id/submodulos/:clave/documentos",
@@ -529,7 +529,7 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "AgregarObservacion",
 			Router:           "/iniciativas/:id/submodulos/:clave/observaciones",
@@ -538,7 +538,7 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "RevisarSubmodulo",
 			Router:           "/iniciativas/:id/submodulos/:clave/revision",
@@ -547,7 +547,7 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "ListarPlantillas",
 			Router:           "/plantillas",
@@ -556,7 +556,7 @@ func init() {
 			Filters:          nil,
 			Params:           nil})
 
-	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaInversionController"],
+	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:IniciativaProyectoInversionController"],
 		beego.ControllerComments{
 			Method:           "ObtenerUnidades",
 			Router:           "/unidades/:documento",

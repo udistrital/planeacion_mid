@@ -59,14 +59,9 @@ func init() {
 			),
 		),
 
-		beego.NSNamespace("/iniciativa-inversion",
+		beego.NSNamespace("/iniciativa-proyecto-inversion",
 			beego.NSInclude(
-				&controllers.IniciativaInversionController{},
-			),
-		),
-		beego.NSNamespace("/formulacion_iniciativas",
-			beego.NSInclude(
-				&controllers.FormulacionIniciativasController{},
+				&controllers.IniciativaProyectoInversionController{},
 			),
 		),
 	)

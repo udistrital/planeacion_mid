@@ -1,0 +1,124 @@
+package iniciativaProyectoInversionHelper
+
+import (
+	"errors"
+	"strings"
+	"sync"
+	"time"
+)
+
+const (
+	aplicativoPlaneacion    = "idPlaneacion"
+	nombreIniciativaInicial = "Iniciativa sin nombre"
+)
+
+// Servicio reúne los casos de uso de las iniciativas para proyectos de inversión. Cada uno está en
+// el archivo de su tema (ver doc.go).
+type Servicio struct {
+	repo         Repositorio
+	definiciones FuenteDefiniciones
+	catalogos    ProveedorCatalogos
+	gestor       GestorDocumental
+	sistema      *catalogosSistema
+	normalizador *Normalizador
+	validador    *Validador
+
+	// dependencias consulta el nombre de las dependencias (Oikos) para el listado.
+	// Si es nil, el listado sale sin nombre de dependencia.
+	dependencias FuenteNombreDependencia
+
+	// terceros consulta en Terceros el nombre de quien crea la iniciativa, observa o sube
+	// un anexo. Si es nil, se guardan sin nombre.
+	terceros FuenteNombreTercero
+
+	// unidades da los ids de las unidades de cada usuario, con los que se decide qué iniciativas
+	// consulta y sobre cuáles actúa como formulador o Jefe (ver permisos.go); unidadesConNombre,
+	// las unidades con su nombre, entre las que el usuario elige la de una iniciativa nueva.
+	unidades          FuenteDependenciasUsuario
+	unidadesConNombre FuenteUnidadesUsuario
+
+	// personas (Terceros) y roles (autenticacion_mid) dan quiénes reciben las notificaciones (ver
+	// destinatarios.go).
+	personas FuentePersonas
+	roles    FuenteRolesUsuario
+
+	// plantillas (plantillas_mid) convierte en PDF la plantilla plantillaReporte con los datos de una
+	// iniciativa aprobada (ver reporte.go). Sin ellas, las iniciativas se aprueban igual y el reporte
+	// responde que el módulo no está configurado. candadosReporte evita generar dos veces el de una
+	// iniciativa, y segundoPlano ejecuta la generación que sigue a la aprobación.
+	plantillas       RenderizadorPlantillas
+	plantillaReporte string
+	candadosReporte  sync.Map
+	segundoPlano     func(tarea func())
+}
+
+// duracionCacheUnidades es cuánto se guardan en memoria las unidades y los roles de un usuario.
+const duracionCacheUnidades = 5 * time.Minute
+
+// Configuracion son las direcciones de los servicios que usa el módulo, con esquema, como en
+// conf/app.conf, y la plantilla del reporte en PDF.
+type Configuracion struct {
+	PlanesCrud       string // PlanesService
+	Terceros         string // TercerosService
+	Oikos            string // OikosService
+	GestorDocumental string // GestorDocumental
+	Autenticacion    string // AutenticacionService (autenticacion_mid, URL interna)
+	PlantillasMid    string // PlantillasMidService
+	PlantillaReporte string // PlantillaReporteIniciativa: id de la plantilla del PDF en plantillas_crud
+}
+
+// NuevoServicio arma el servicio con lo que necesita siempre: planes_crud, las definiciones de
+// las plantillas, los catálogos y el gestor documental. Lo demás lo conecta NuevoServicioPorDefecto.
+func NuevoServicio(repo Repositorio, definiciones FuenteDefiniciones, catalogos ProveedorCatalogos, gestor GestorDocumental) *Servicio {
+	return &Servicio{
+		repo:         repo,
+		definiciones: definiciones,
+		catalogos:    catalogos,
+		gestor:       gestor,
+		sistema:      nuevosCatalogosSistema(repo),
+		normalizador: NuevoNormalizador(catalogos),
+		validador:    NuevoValidador(catalogos),
+		segundoPlano: func(tarea func()) { go tarea() },
+	}
+}
+
+// NuevoServicioPorDefecto conecta el servicio con los servicios de la configuración, con caché de
+// definiciones y de catálogos: los de la colección elemento_catalogo; para el catálogo sedes, los
+// espacios físicos de tipo SEDE de Oikos, y para los del Plan Distrital de Desarrollo, el Plan
+// Estratégico de Desarrollo y el Plan Indicativo, el árbol de esos planes. Oikos también da el
+// nombre de la dependencia en el listado de iniciativas; Terceros, el de quien crea la iniciativa,
+// observa o sube un anexo, las unidades de cada usuario y los correos de las notificaciones;
+// autenticacion_mid, los roles de quienes pueden recibirlas, y plantillas_mid, el reporte en PDF.
+func NuevoServicioPorDefecto(configuracion Configuracion) *Servicio {
+	crud := NuevoClienteCrud(configuracion.PlanesCrud)
+	definiciones := NuevaCacheDefiniciones(NuevoCargadorDefiniciones(crud, crud, 8))
+	catalogos := NuevoRepositorioConInstrumentos(NuevoRepositorioConSedes(crud, NuevoClienteSedesOikos(configuracion.Oikos)), crud, time.Minute, 8)
+	servicio := NuevoServicio(crud, definiciones, NuevosCatalogosConCache(catalogos, 10*time.Minute), NuevoClienteGestorDocumental(configuracion.GestorDocumental))
+
+	personas := NuevoClienteUnidades(configuracion.Terceros, configuracion.Oikos)
+	unidades := NuevasUnidades(personas)
+	servicio.dependencias = personas
+	servicio.terceros = personas
+	servicio.unidades = NuevaCacheDependencias(unidades, duracionCacheUnidades)
+	servicio.unidadesConNombre = unidades
+	servicio.personas = personas
+	servicio.roles = NuevaCacheRoles(NuevoClienteAutenticacion(configuracion.Autenticacion), duracionCacheUnidades)
+	servicio.plantillas = NuevoClientePlantillas(configuracion.PlantillasMid)
+	servicio.plantillaReporte = strings.TrimSpace(configuracion.PlantillaReporte)
+	return servicio
+}
+
+// FuenteNombreTercero devuelve el nombre completo de quien tiene un documento en Terceros (la
+// implementa ClienteUnidades).
+type FuenteNombreTercero interface {
+	NombreTercero(documento string) (string, error)
+}
+
+// nombreTercero devuelve el nombre en Terceros de quien tiene el documento. Si falla, quien
+// llama guarda sin nombre y deja el motivo en el log.
+func (s *Servicio) nombreTercero(documento string) (string, error) {
+	if s.terceros == nil {
+		return "", errors.New("el servicio no tiene cliente de Terceros")
+	}
+	return s.terceros.NombreTercero(documento)
+}
