@@ -29,8 +29,8 @@ var zonaBogota = time.FixedZone("COT", -5*60*60)
 
 // PeriodoFormulacion es un registro de fechas de formulación de iniciativas: un documento de
 // periodo_seguimiento con el tipo de seguimiento FIPI_SP. Tiene un rango de días y las unidades que
-// lo tienen, en UnidadesInteres (texto JSON con [{ "Id", "Nombre" }]). Los registros guardados con
-// una vigencia traen PeriodoID; los nuevos van sin ella.
+// lo tienen, en UnidadesInteres (texto JSON con [{ "Id", "Nombre" }]). PeriodoID (la vigencia) es
+// opcional.
 type PeriodoFormulacion struct {
 	ID                  string `json:"_id,omitempty"`
 	TipoSeguimientoID   string `json:"tipo_seguimiento_id"`

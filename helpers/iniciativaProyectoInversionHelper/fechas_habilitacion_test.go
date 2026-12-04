@@ -31,7 +31,7 @@ func periodoDePrueba(id, inicio, fin string, unidades ...UnidadInteres) PeriodoF
 	}
 }
 
-// conVigencia agrega periodo_id al registro, como los que se guardaron con una vigencia.
+// conVigencia le pone al registro el periodo_id (la vigencia) indicado.
 func conVigencia(periodo PeriodoFormulacion, periodoID string) PeriodoFormulacion {
 	periodo.PeriodoID = periodoID
 	return periodo

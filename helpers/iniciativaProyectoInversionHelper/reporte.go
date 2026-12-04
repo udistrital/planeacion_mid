@@ -40,9 +40,7 @@ type RenderizadorPlantillas interface {
 }
 
 // Reporte devuelve el reporte de la iniciativa aprobada. Si al aprobarla no se generó (falló
-// plantillas_mid o el gestor documental), lo genera ahora. Antes de Aprobado responde 409. Como la
-// consulta de un submódulo, no pide el usuario: a quién se le ofrece lo dice ver_reporte en el listado y
-// en la vista general.
+// plantillas_mid o el gestor documental), lo genera ahora. Antes de Aprobado responde 409.
 func (s *Servicio) Reporte(iniciativaID string) (*ReporteIniciativa, error) {
 	ctx, err := s.cargarIniciativa(iniciativaID)
 	if err != nil {
