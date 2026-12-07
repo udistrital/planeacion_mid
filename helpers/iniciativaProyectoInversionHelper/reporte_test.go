@@ -30,7 +30,8 @@ func contextoDeEjemplo(t *testing.T) *contextoIniciativa {
 			FechaModificacion: "2026-12-03T20:15:00.000Z",
 		}
 	}
-	return &contextoIniciativa{plan: &Plan{ID: "plan-1", Nombre: "Iniciativa de ejemplo"}, definicion: definicion, submodulos: submodulos}
+	plan := &Plan{ID: "plan-1", Nombre: "Iniciativa de ejemplo", Responsable: responsableDePrueba, ResponsableNombre: personasDePrueba[responsableDePrueba]}
+	return &contextoIniciativa{plan: plan, definicion: definicion, submodulos: submodulos}
 }
 
 func armarDeEjemplo(t *testing.T, ctx *contextoIniciativa) *datosReporte {
@@ -101,10 +102,18 @@ func exigirIgual(t *testing.T, que string, obtenido, esperado interface{}) {
 	}
 }
 
-func TestLaPortadaLlevaElNombreYLaFechaDeAprobacion(t *testing.T) {
+func TestLaPortadaLlevaElNombreLaFechaDeAprobacionYElResponsable(t *testing.T) {
 	reporte := armarDeEjemplo(t, contextoDeEjemplo(t))
-	exigirIgual(t, "portada", reporte.Iniciativa, portadaReporte{Nombre: "Iniciativa de ejemplo", Fecha: "3 de diciembre de 2026"})
+	exigirIgual(t, "portada", reporte.Iniciativa, portadaReporte{Nombre: "Iniciativa de ejemplo", Fecha: "3 de diciembre de 2026", Responsable: "LAURA GOMEZ RIOS"})
 	exigirIgual(t, "módulos", []string{reporte.Modulos[0].Nombre, reporte.Modulos[1].Nombre}, []string{"Identificación", "Preparación"})
+}
+
+// Sin el nombre del responsable (Terceros no lo dio al crearla), la portada muestra vacioReporte, no
+// el documento.
+func TestSinElNombreDelResponsableLaPortadaMuestraVacio(t *testing.T) {
+	ctx := contextoDeEjemplo(t)
+	ctx.plan.ResponsableNombre = " "
+	exigirIgual(t, "responsable", armarDeEjemplo(t, ctx).Iniciativa.Responsable, vacioReporte)
 }
 
 // Como en la lista del formulario: «código - nombre»; solo el nombre si el código es interno, en los de
@@ -319,12 +328,15 @@ func TestElReporteSeEnviaEscapadoParaHTML(t *testing.T) {
 	}
 	exigirIgual(t, "nombre enviado", renderizador.datos.Iniciativa.Nombre, "Sedes A &amp; B &lt;b&gt;&#34;nuevas&#34;&lt;/b&gt;")
 
-	datos := &datosReporte{Modulos: []moduloReporte{{Nombre: "M<1>", Submodulos: []submoduloReporte{{Nombre: "S&", Bloques: []bloqueReporte{{
+	exigirIgual(t, "responsable enviado", renderizador.datos.Iniciativa.Responsable, "LAURA GOMEZ RIOS")
+
+	datos := &datosReporte{Iniciativa: portadaReporte{Responsable: "Ana <b>&</b>"}, Modulos: []moduloReporte{{Nombre: "M<1>", Submodulos: []submoduloReporte{{Nombre: "S&", Bloques: []bloqueReporte{{
 		Titulo: "<t>", Texto: "a<b", Campos: []campoReporte{{Etiqueta: "<e>", Valor: "1 & 2"}},
 		Columnas: []columnaReporte{{Nombre: "<c>"}}, Filas: []filaReporte{{Seccion: "<s>"}, {Celdas: []celdaReporte{{Valor: "x>y"}}}},
 		Pie: []celdaReporte{{Valor: "<p>"}},
 	}}}}}}}
 	escaparReporte(datos)
+	exigirIgual(t, "responsable escapado", datos.Iniciativa.Responsable, "Ana &lt;b&gt;&amp;&lt;/b&gt;")
 	bloque := datos.Modulos[0].Submodulos[0].Bloques[0]
 	exigirIgual(t, "textos escapados", []string{datos.Modulos[0].Nombre, datos.Modulos[0].Submodulos[0].Nombre, bloque.Titulo, bloque.Texto,
 		bloque.Campos[0].Etiqueta, bloque.Campos[0].Valor, bloque.Columnas[0].Nombre, bloque.Filas[0].Seccion, bloque.Filas[1].Celdas[0].Valor, bloque.Pie[0].Valor},

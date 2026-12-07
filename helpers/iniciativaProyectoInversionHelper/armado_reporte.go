@@ -34,9 +34,12 @@ type datosReporte struct {
 	Modulos    []moduloReporte `json:"modulos"`
 }
 
+// portadaReporte: Responsable es el nombre de quien creó la iniciativa, el que se guardó al crearla
+// (vacioReporte si no se obtuvo).
 type portadaReporte struct {
-	Nombre string `json:"nombre"`
-	Fecha  string `json:"fecha"`
+	Nombre      string `json:"nombre"`
+	Fecha       string `json:"fecha"`
+	Responsable string `json:"responsable"`
 }
 
 type moduloReporte struct {
@@ -97,7 +100,7 @@ func armarReporte(ctx *contextoIniciativa, catalogos ProveedorCatalogos) (*datos
 	a := &armadorReporte{datos: ctx.datosIniciativa(), catalogos: catalogos, rutas: map[string]*Nodo{}}
 	a.indexar(ctx.definicion.Submodulos(), "")
 	reporte := &datosReporte{
-		Iniciativa: portadaReporte{Nombre: ctx.plan.Nombre, Fecha: fechaReporte(ctx.submodulos)},
+		Iniciativa: portadaReporte{Nombre: ctx.plan.Nombre, Fecha: fechaReporte(ctx.submodulos), Responsable: responsableReporte(ctx.plan)},
 		Modulos:    []moduloReporte{},
 	}
 	for _, modulo := range ctx.definicion.Modulos {
@@ -118,7 +121,8 @@ func armarReporte(ctx *contextoIniciativa, catalogos ProveedorCatalogos) (*datos
 // (y una etiqueta escrita en un campo quedaría como parte del PDF).
 func escaparReporte(datos *datosReporte) {
 	e := html.EscapeString
-	datos.Iniciativa.Nombre, datos.Iniciativa.Fecha = e(datos.Iniciativa.Nombre), e(datos.Iniciativa.Fecha)
+	portada := &datos.Iniciativa
+	portada.Nombre, portada.Fecha, portada.Responsable = e(portada.Nombre), e(portada.Fecha), e(portada.Responsable)
 	for i := range datos.Modulos {
 		modulo := &datos.Modulos[i]
 		modulo.Nombre = e(modulo.Nombre)
@@ -1004,4 +1008,13 @@ func fechaReporte(submodulos map[string]SubmoduloIniciativa) string {
 	}
 	ultima = ultima.In(zonaColombia)
 	return fmt.Sprintf("%d de %s de %d", ultima.Day(), mesesReporte[ultima.Month()-1], ultima.Year())
+}
+
+// responsableReporte es el nombre del responsable como lo muestra el listado: el que se guardó al
+// crear la iniciativa.
+func responsableReporte(plan *Plan) string {
+	if nombre := strings.TrimSpace(plan.ResponsableNombre); nombre != "" {
+		return nombre
+	}
+	return vacioReporte
 }
