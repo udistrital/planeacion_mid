@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/astaxie/beego/logs"
@@ -18,11 +20,12 @@ import (
 // iniciativa cuando se guarda el submódulo, como cualquier otro valor, y quitarla o eliminar la fila
 // de un adicional también se aplica al guardar. El archivo sigue en el gestor.
 
-// tipoDocumentoGestor es el tipo de documento con el que se suben los anexos: el 209, «Soportes
-// formulación de inversión sisgplan» (DOCS_FORM_INV). El gestor no aplica la extensión ni el
-// tamaño del tipo: los formatos y el tamaño máximo de cada anexo los revisa SubirDocumento con los
-// de la plantilla.
-const tipoDocumentoGestor = 209
+// codigoTipoDocumentoGestor es el tipo de documento con el que se suben los anexos y el reporte en
+// PDF, «Soportes formulación de inversión sisgplan». Su id cambia en cada ambiente, así que el
+// cliente del gestor lo busca por este código en documentos_crud. El gestor no aplica la extensión
+// ni el tamaño del tipo: los formatos y el tamaño máximo de cada anexo los revisa SubirDocumento
+// con los de la plantilla.
+const codigoTipoDocumentoGestor = "DOCS_FORM_INV"
 
 // minimoBase64Gestor es el menor base64 que recibe el gestor documental: con menos de 1000
 // caracteres (archivos de menos de 748 bytes) responde «invalid file» (postAny, en
@@ -184,26 +187,36 @@ func referenciaLimpia(valor interface{}) interface{} {
 }
 
 // ClienteGestorDocumental implementa GestorDocumental con HTTP: POST /document/uploadAnyFormat, que
-// recibe cualquier formato (/document/upload solo recibe PDF).
+// recibe cualquier formato (/document/upload solo recibe PDF). El id del tipo de documento lo busca
+// en documentos_crud la primera vez que sube un archivo y lo guarda en memoria.
 type ClienteGestorDocumental struct {
-	base string
-	http *http.Client
+	base       string
+	documentos string
+	http       *http.Client
+
+	mu            sync.Mutex
+	tipoDocumento int
 }
 
-// NuevoClienteGestorDocumental crea el cliente. El host incluye el esquema, como en conf/app.conf
-// (GestorDocumental).
-func NuevoClienteGestorDocumental(host string) *ClienteGestorDocumental {
+// NuevoClienteGestorDocumental crea el cliente. Los hosts incluyen el esquema, como en conf/app.conf:
+// el del gestor documental (GestorDocumental) y el de documentos_crud (DocumentosService).
+func NuevoClienteGestorDocumental(hostGestor, hostDocumentos string) *ClienteGestorDocumental {
 	return &ClienteGestorDocumental{
-		base: strings.TrimSuffix(host, "/"),
-		http: &http.Client{Timeout: 60 * time.Second},
+		base:       strings.TrimSuffix(hostGestor, "/"),
+		documentos: strings.TrimSuffix(strings.TrimSpace(hostDocumentos), "/"),
+		http:       &http.Client{Timeout: 60 * time.Second},
 	}
 }
 
 // Subir implementa GestorDocumental. Si sube el archivo, el gestor responde { Status, res: { Id, Enlace, … } };
 // si no, el detalle para el log lleva su respuesta completa (recortada), porque no siempre trae la causa en el mismo campo.
 func (c *ClienteGestorDocumental) Subir(documento DocumentoGestor) (*ArchivoGestor, error) {
+	tipoDocumento, err := c.idTipoDocumento()
+	if err != nil {
+		return nil, err
+	}
 	cuerpo, err := json.Marshal([]map[string]interface{}{{
-		"IdTipoDocumento": tipoDocumentoGestor,
+		"IdTipoDocumento": tipoDocumento,
 		"nombre":          documento.Nombre,
 		"descripcion":     documento.Descripcion,
 		"metadatos":       map[string]interface{}{},
@@ -243,6 +256,46 @@ func (c *ClienteGestorDocumental) Subir(documento DocumentoGestor) (*ArchivoGest
 		return nil, errorServicio("%s", detalle)
 	}
 	return &ArchivoGestor{ID: sobre.Res.ID, Enlace: sobre.Res.Enlace}, nil
+}
+
+// idTipoDocumento devuelve el id del tipo codigoTipoDocumentoGestor en documentos_crud. Lo busca la
+// primera vez y lo guarda; si falla, no guarda nada y la carga siguiente lo vuelve a buscar.
+func (c *ClienteGestorDocumental) idTipoDocumento() (int, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.tipoDocumento != 0 {
+		return c.tipoDocumento, nil
+	}
+	if c.documentos == "" {
+		return 0, errorConfiguracion("falta DocumentosService (DOCUMENTOS_SERVICE) en conf/app.conf: con él se busca el tipo de documento %s de los anexos", codigoTipoDocumentoGestor)
+	}
+	consulta := url.QueryEscape("CodigoAbreviacion:" + codigoTipoDocumentoGestor + ",Activo:true")
+	ruta := c.documentos + "/tipo_documento?query=" + consulta + "&fields=Id&limit=0"
+	respuesta, err := c.http.Get(ruta)
+	if err != nil {
+		return 0, errorServicio("no se pudo conectar con documentos_crud (%s): %v", ruta, err)
+	}
+	defer respuesta.Body.Close()
+	if respuesta.StatusCode != http.StatusOK {
+		return 0, errorServicio("documentos_crud respondió HTTP %d en %s", respuesta.StatusCode, ruta)
+	}
+	var tipos []struct {
+		ID int `json:"Id"`
+	}
+	if err := json.NewDecoder(respuesta.Body).Decode(&tipos); err != nil {
+		return 0, errorServicio("respuesta inesperada de documentos_crud en %s: %v", ruta, err)
+	}
+	ids := []int{}
+	for _, tipo := range tipos {
+		if tipo.ID != 0 {
+			ids = append(ids, tipo.ID)
+		}
+	}
+	if len(ids) != 1 {
+		return 0, errorConfiguracion("documentos_crud tiene %d tipos de documento activos con código %s y debe tener uno: «Soportes formulación de inversión sisgplan», que crea OATI", len(ids), codigoTipoDocumentoGestor)
+	}
+	c.tipoDocumento = ids[0]
+	return c.tipoDocumento, nil
 }
 
 // mensajeArchivoRechazado es lo que ve el usuario cuando el gestor documental no acepta el archivo.

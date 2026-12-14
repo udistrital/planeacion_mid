@@ -15,14 +15,14 @@ import (
 // mismos carriles de permisos.go:
 //
 //   - Por aprobar: quienes tienen un rol del carril del Jefe en la unidad de la iniciativa.
-//   - Por revisar OAP: quienes tienen un rol del carril de la OAP en Planeación, sea cual sea la
-//     unidad de la iniciativa.
+//   - Por revisar OAP: quienes tienen un rol del carril de la OAP en alguna de las dependencias de
+//     Planeación (FuentePersonas.DependenciasPlaneacion), sea cual sea la unidad de la iniciativa.
 //   - En revisión OAP, Por corregir, Aprobado y Rechazada: el responsable, quien la creó.
 //
 // En los demás estados no se notifica. Ningún servicio lista los usuarios de un rol: los candidatos
-// son las personas de la unidad (vinculaciones activas en Terceros con un cargo de cargosConUnidad,
-// la misma regla de las unidades de cada usuario) y de cada una se consultan sus roles en
-// autenticacion_mid, por su correo.
+// son las personas de la unidad (vinculaciones activas en Terceros con un cargo de
+// codigosCargoConUnidad, la misma regla de las unidades de cada usuario) y de cada una se consultan
+// sus roles en autenticacion_mid, por su correo.
 
 // Destinatarios son quienes reciben la notificación: su documento, para la notificación en el
 // sistema, y su correo institucional, para el correo.
@@ -30,9 +30,6 @@ type Destinatarios struct {
 	Documentos []string `json:"documentos"`
 	Correos    []string `json:"correos"`
 }
-
-// dependenciaPlaneacion es la Oficina Asesora de Planeación en Oikos, la misma de Formulación.
-const dependenciaPlaneacion = "11"
 
 // terminacionCorreoInstitucional: solo se escribe a los correos institucionales, como en Formulación.
 const terminacionCorreoInstitucional = "@udistrital.edu.co"
@@ -52,11 +49,12 @@ type FuenteRolesUsuario interface {
 	UsuarioDe(correo string) (UsuarioSistema, error)
 }
 
-// FuentePersonas da los correos de las personas de una unidad y el del responsable (la implementa
-// ClienteUnidades).
+// FuentePersonas da los correos de las personas de una unidad y el del responsable, y las
+// dependencias de Planeación (la implementa ClienteUnidades).
 type FuentePersonas interface {
 	CorreosDeUnidad(dependenciaID string) ([]string, error)
 	CorreoTercero(documento string) (string, error)
+	DependenciasPlaneacion() ([]string, error)
 }
 
 // Destinatarios devuelve quiénes reciben la notificación de que la iniciativa llegó a su estado
@@ -75,24 +73,48 @@ func (s *Servicio) Destinatarios(iniciativaID string, actor Actor) (*Destinatari
 	}
 	switch ctx.estado.Codigo {
 	case EstadoIniciativaPorAprobar:
-		return s.conRolEnUnidad(&CarrilJefe, ctx.plan.DependenciaID)
+		return s.conRolEn(&CarrilJefe, []string{ctx.plan.DependenciaID})
 	case EstadoIniciativaPorRevisar:
-		return s.conRolEnUnidad(&CarrilOAP, dependenciaPlaneacion)
+		return s.conRolEnPlaneacion()
 	case EstadoIniciativaEnRevision, EstadoIniciativaPorCorregir, EstadoIniciativaAprobada, EstadoIniciativaRechazada:
 		return s.responsableDe(ctx.plan), nil
 	}
 	return &Destinatarios{Documentos: []string{}, Correos: []string{}}, nil
 }
 
-// conRolEnUnidad devuelve las personas de la unidad que tienen un rol del carril. Si no se pueden
-// consultar los roles de una persona, queda por fuera y el motivo va al log.
-func (s *Servicio) conRolEnUnidad(carril *Carril, dependenciaID string) (*Destinatarios, error) {
+// conRolEnPlaneacion devuelve las personas de las dependencias de Planeación que tienen un rol del
+// carril de la OAP.
+func (s *Servicio) conRolEnPlaneacion() (*Destinatarios, error) {
+	if s.personas == nil {
+		return nil, errorConfiguracion("el servicio de iniciativas no tiene cliente de Terceros para las notificaciones")
+	}
+	dependencias, err := s.personas.DependenciasPlaneacion()
+	if err != nil {
+		return nil, err
+	}
+	return s.conRolEn(&CarrilOAP, dependencias)
+}
+
+// conRolEn devuelve las personas de las dependencias que tienen un rol del carril, sin repetir a
+// quien esté en varias. Si no se pueden consultar los roles de una persona, queda por fuera y el
+// motivo va al log.
+func (s *Servicio) conRolEn(carril *Carril, dependencias []string) (*Destinatarios, error) {
 	if s.personas == nil || s.roles == nil {
 		return nil, errorConfiguracion("el servicio de iniciativas no tiene cliente de Terceros o de autenticacion_mid para las notificaciones")
 	}
-	correos, err := s.personas.CorreosDeUnidad(dependenciaID)
-	if err != nil {
-		return nil, err
+	correos := []string{}
+	vistos := map[string]bool{}
+	for _, dependencia := range dependencias {
+		deLaDependencia, err := s.personas.CorreosDeUnidad(dependencia)
+		if err != nil {
+			return nil, err
+		}
+		for _, correo := range deLaDependencia {
+			if !vistos[correo] {
+				vistos[correo] = true
+				correos = append(correos, correo)
+			}
+		}
 	}
 	usuarios := make([]*UsuarioSistema, len(correos))
 	turnos := make(chan struct{}, consultasRolesALaVez)
@@ -104,7 +126,7 @@ func (s *Servicio) conRolEnUnidad(carril *Carril, dependenciaID string) (*Destin
 			defer func() { <-turnos; espera.Done() }()
 			usuario, err := s.roles.UsuarioDe(correo)
 			if err != nil {
-				logs.Warn("iniciativaProyectoInversion: sin roles para %s de la dependencia %s, no se le notifica: %v", correo, dependenciaID, err)
+				logs.Warn("iniciativaProyectoInversion: sin roles para %s (dependencias %s), no se le notifica: %v", correo, strings.Join(dependencias, ", "), err)
 				return
 			}
 			usuarios[i] = &usuario

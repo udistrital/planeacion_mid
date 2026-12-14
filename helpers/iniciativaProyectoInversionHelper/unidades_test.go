@@ -4,6 +4,8 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -27,14 +29,20 @@ func (f fuenteUnidadesFija) NombreDependencia(id int) (string, error) {
 	return f.nombres[id], nil
 }
 
-func TestUnidadesSoloConLosCargosDeFormulacionYSinRepetir(t *testing.T) {
+// CargosConUnidad responde los ids de JO (312) y AS_D (320), los de Parametros en pruebas y
+// producción.
+func (f fuenteUnidadesFija) CargosConUnidad() (map[int]bool, error) {
+	return map[int]bool{312: true, 320: true}, nil
+}
+
+func TestUnidadesSoloConLosCargosConUnidadYSinRepetir(t *testing.T) {
 	fuente := fuenteUnidadesFija{
 		terceros: map[string]int{"1020": 7},
 		vinculaciones: map[int][]VinculacionTercero{7: {
 			{CargoID: 320, DependenciaID: 41}, // asistente de dependencia
 			{CargoID: 999, DependenciaID: 50}, // otro cargo: no da unidad
 			{CargoID: 312, DependenciaID: 41}, // misma unidad con otro cargo
-			{CargoID: 300, DependenciaID: 0},  // sin dependencia
+			{CargoID: 320, DependenciaID: 0},  // sin dependencia
 			{CargoID: 312, DependenciaID: 60}, // jefe de oficina
 		}},
 		nombres: map[int]string{41: "BIENESTAR", 60: "PLANEACIÓN"},
@@ -92,7 +100,7 @@ func TestClienteUnidadesBuscaElTerceroActivoPorDocumento(t *testing.T) {
 		w.Write([]byte(`[{}]`))
 	}))
 	defer servidor.Close()
-	cliente := NuevoClienteUnidades(servidor.URL, "")
+	cliente := NuevoClienteUnidades(servidor.URL, "", "")
 
 	if nombre, err := cliente.NombreTercero("52123456"); err != nil || nombre != "LAURA GOMEZ RIOS" {
 		t.Fatalf("nombre = %q, err = %v", nombre, err)
@@ -109,6 +117,38 @@ func TestClienteUnidadesBuscaElTerceroActivoPorDocumento(t *testing.T) {
 	antes := consultas
 	if _, err := cliente.NombreTercero("123,Activo:false"); err == nil || consultas != antes {
 		t.Fatalf("lo que no es un documento no se consulta: err = %v, consultas = %d", err, consultas-antes)
+	}
+}
+
+// ClienteUnidades busca los cargos con unidad por código en Parametros una sola vez y usa los ids que
+// respondan. Si falta uno, responde error de configuración y no lo guarda: la consulta siguiente lo
+// vuelve a buscar.
+func TestClienteUnidadesBuscaLosCargosPorCodigoEnParametros(t *testing.T) {
+	consultas := 0
+	respuesta := `{"Success":true,"Status":"200","Message":"Request successful","Data":[{"Id":5312,"CodigoAbreviacion":"JO"}]}`
+	servidor := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		consultas++
+		if r.URL.Path != "/v1/parametro" || r.URL.Query().Get("query") != "TipoParametroId__CodigoAbreviacion:C,CodigoAbreviacion__in:JO|AS_D,Activo:true" {
+			t.Errorf("consulta inesperada a Parametros: %s", r.URL.String())
+		}
+		w.Write([]byte(respuesta))
+	}))
+	defer servidor.Close()
+	cliente := NuevoClienteUnidades("", "", servidor.URL+"/v1/")
+
+	_, err := cliente.CargosConUnidad()
+	if negocio := ComoErrorNegocio(err); negocio.Status != http.StatusInternalServerError || !strings.Contains(negocio.Detalle, "AS_D") {
+		t.Fatalf("sin AS_D: error = %+v", negocio)
+	}
+	respuesta = `{"Success":true,"Status":"200","Message":"Request successful","Data":[{"Id":5312,"CodigoAbreviacion":"JO"},{"Id":5320,"CodigoAbreviacion":"AS_D"}]}`
+	for i := 0; i < 2; i++ {
+		cargos, err := cliente.CargosConUnidad()
+		if err != nil || !reflect.DeepEqual(cargos, map[int]bool{5312: true, 5320: true}) {
+			t.Fatalf("cargos = %v, err = %v", cargos, err)
+		}
+	}
+	if consultas != 2 {
+		t.Fatalf("consultas = %d; se esperaban 2 (la que falló y la que encontró los dos)", consultas)
 	}
 }
 

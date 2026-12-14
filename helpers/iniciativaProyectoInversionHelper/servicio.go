@@ -13,7 +13,7 @@ const (
 )
 
 // Servicio reúne los casos de uso de las iniciativas para proyectos de inversión. Cada uno está en
-// el archivo de su tema (ver doc.go).
+// el archivo de su tema (ver «Organización del paquete» en documentacion/iniciativa-proyecto-inversion.md).
 type Servicio struct {
 	repo         Repositorio
 	definiciones FuenteDefiniciones
@@ -61,7 +61,9 @@ type Configuracion struct {
 	PlanesCrud       string // PlanesService
 	Terceros         string // TercerosService
 	Oikos            string // OikosService
+	Parametros       string // ParametrosService
 	GestorDocumental string // GestorDocumental
+	Documentos       string // DocumentosService (documentos_crud)
 	Autenticacion    string // AutenticacionService (autenticacion_mid, URL interna)
 	PlantillasMid    string // PlantillasMidService
 	PlantillaReporte string // PlantillaReporteIniciativa: id de la plantilla del PDF en plantillas_crud
@@ -88,14 +90,17 @@ func NuevoServicio(repo Repositorio, definiciones FuenteDefiniciones, catalogos 
 // Estratégico de Desarrollo y el Plan Indicativo, el árbol de esos planes. Oikos también da el
 // nombre de la dependencia en el listado de iniciativas; Terceros, el de quien crea la iniciativa,
 // observa o sube un anexo, las unidades de cada usuario y los correos de las notificaciones;
-// autenticacion_mid, los roles de quienes pueden recibirlas, y plantillas_mid, el reporte en PDF.
+// Parametros, los cargos con los que una vinculación da unidad; documentos_crud, el tipo de
+// documento de los anexos; autenticacion_mid, los roles de quienes pueden recibir las
+// notificaciones, y plantillas_mid, el reporte en PDF.
 func NuevoServicioPorDefecto(configuracion Configuracion) *Servicio {
 	crud := NuevoClienteCrud(configuracion.PlanesCrud)
 	definiciones := NuevaCacheDefiniciones(NuevoCargadorDefiniciones(crud, crud, 8))
 	catalogos := NuevoRepositorioConInstrumentos(NuevoRepositorioConSedes(crud, NuevoClienteSedesOikos(configuracion.Oikos)), crud, time.Minute, 8)
-	servicio := NuevoServicio(crud, definiciones, NuevosCatalogosConCache(catalogos, 10*time.Minute), NuevoClienteGestorDocumental(configuracion.GestorDocumental))
+	gestor := NuevoClienteGestorDocumental(configuracion.GestorDocumental, configuracion.Documentos)
+	servicio := NuevoServicio(crud, definiciones, NuevosCatalogosConCache(catalogos, 10*time.Minute), gestor)
 
-	personas := NuevoClienteUnidades(configuracion.Terceros, configuracion.Oikos)
+	personas := NuevoClienteUnidades(configuracion.Terceros, configuracion.Oikos, configuracion.Parametros)
 	unidades := NuevasUnidades(personas)
 	servicio.dependencias = personas
 	servicio.terceros = personas

@@ -19,8 +19,10 @@ const (
 	// CodigoOtraSede es la opción que se agrega al final: no está en Oikos y es la que hace
 	// aparecer «¿Cuál otra sede?» (solo_si en la plantilla).
 	CodigoOtraSede = "Otra"
-	// tipoEspacioSede es el tipo de espacio físico SEDE en Oikos.
-	tipoEspacioSede = 38
+	// nombreTipoEspacioSede es el tipo de espacio físico de las sedes en Oikos. Oikos no les da
+	// código a los tipos de espacio y su id puede cambiar entre ambientes, así que se filtra por
+	// este nombre.
+	nombreTipoEspacioSede = "SEDE"
 )
 
 // FuenteSedes entrega las sedes activas de la Universidad.
@@ -68,15 +70,19 @@ func NuevoClienteSedesOikos(hostOikos string) *ClienteSedesOikos {
 	}
 }
 
-// SedesActivas consulta los espacios físicos de tipo SEDE y deja las activas, ordenadas por
-// nombre. El código es el Id: el Codigo de Oikos se repite entre sedes.
+// SedesActivas consulta los espacios físicos cuyo tipo se llama SEDE y deja las activas, ordenadas
+// por nombre. Descarta lo que llegue de otro tipo, por si Oikos no aplica el filtro. El código es el
+// Id: el Codigo de Oikos se repite entre sedes.
 func (c *ClienteSedesOikos) SedesActivas() ([]ItemCatalogo, error) {
 	var espacios []struct {
-		ID     int    `json:"Id"`
-		Nombre string `json:"Nombre"`
-		Estado string `json:"Estado"`
+		ID          int    `json:"Id"`
+		Nombre      string `json:"Nombre"`
+		Estado      string `json:"Estado"`
+		TipoEspacio struct {
+			Nombre string `json:"Nombre"`
+		} `json:"TipoEspacio"`
 	}
-	ruta := c.oikos + "/espacio_fisico?query=" + url.QueryEscape("tipo_espacio_fisico_id:"+strconv.Itoa(tipoEspacioSede)) + "&limit=0"
+	ruta := c.oikos + "/espacio_fisico?query=" + url.QueryEscape("TipoEspacio__Nombre:"+nombreTipoEspacioSede) + "&limit=0"
 	respuesta, err := c.http.Get(ruta)
 	if err != nil {
 		return nil, errorServicio("no se pudo conectar con Oikos: %v", err)
@@ -93,7 +99,8 @@ func (c *ClienteSedesOikos) SedesActivas() ([]ItemCatalogo, error) {
 	vistos := map[int]bool{}
 	for _, espacio := range espacios {
 		nombre := strings.Join(strings.Fields(espacio.Nombre), " ")
-		if espacio.ID == 0 || nombre == "" || vistos[espacio.ID] || !strings.EqualFold(strings.TrimSpace(espacio.Estado), "Activo") {
+		if espacio.ID == 0 || nombre == "" || vistos[espacio.ID] || !strings.EqualFold(strings.TrimSpace(espacio.Estado), "Activo") ||
+			!strings.EqualFold(strings.TrimSpace(espacio.TipoEspacio.Nombre), nombreTipoEspacioSede) {
 			continue
 		}
 		vistos[espacio.ID] = true

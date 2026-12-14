@@ -9,11 +9,13 @@ import (
 	"time"
 )
 
-// personasFalsas imita a Terceros: los correos de cada unidad y el de cada documento.
+// personasFalsas imita a Terceros: los correos de cada unidad y el de cada documento, y las
+// dependencias de Planeación.
 type personasFalsas struct {
-	porUnidad map[string][]string
-	correos   map[string]string
-	err       error
+	porUnidad  map[string][]string
+	correos    map[string]string
+	planeacion []string
+	err        error
 }
 
 func (p *personasFalsas) CorreosDeUnidad(dependenciaID string) ([]string, error) {
@@ -22,6 +24,10 @@ func (p *personasFalsas) CorreosDeUnidad(dependenciaID string) ([]string, error)
 
 func (p *personasFalsas) CorreoTercero(documento string) (string, error) {
 	return p.correos[documento], p.err
+}
+
+func (p *personasFalsas) DependenciasPlaneacion() ([]string, error) {
+	return p.planeacion, nil
 }
 
 // rolesFalsos imita a autenticacion_mid y cuenta las consultas. Un correo que no está responde con
@@ -43,14 +49,17 @@ func (r *rolesFalsos) UsuarioDe(correo string) (UsuarioSistema, error) {
 // conDestinatariosDePrueba conecta el servicio con las personas de dep-1 y de Planeación:
 //   - dep-1: el Jefe, el responsable, quien es Jefe y asistente de la OAP, alguien sin roles del
 //     sistema, alguien cuyos roles no se pueden consultar y un Jefe con correo no institucional.
-//   - Planeación: la OAP, una asistente de la OAP y una Jefe que no es de la OAP.
+//   - Planeación, en dos dependencias: la OAP (en las dos), una Jefe que no es de la OAP y una
+//     asistente de la OAP.
 func conDestinatariosDePrueba(servicio *Servicio) *Servicio {
 	servicio.personas = &personasFalsas{
 		porUnidad: map[string][]string{
 			"dep-1": {"jefe@udistrital.edu.co", "responsable@udistrital.edu.co", "jefeyoap@udistrital.edu.co", "sinroles@udistrital.edu.co", "caido@udistrital.edu.co", "jefe2@correo.com"},
-			"11":    {"oap@udistrital.edu.co", "asistenteoap@udistrital.edu.co", "jefeoap@udistrital.edu.co"},
+			"oap-1": {"oap@udistrital.edu.co", "jefeoap@udistrital.edu.co"},
+			"oap-2": {"asistenteoap@udistrital.edu.co", "oap@udistrital.edu.co"},
 		},
-		correos: map[string]string{responsableDePrueba: "responsable@udistrital.edu.co"},
+		correos:    map[string]string{responsableDePrueba: "responsable@udistrital.edu.co"},
+		planeacion: []string{"oap-1", "oap-2"},
 	}
 	servicio.roles = &rolesFalsos{usuarios: map[string]UsuarioSistema{
 		"jefe@udistrital.edu.co":         {Documento: documentoJefe, Roles: []string{"Internal/everyone", RolJefeDependencia}},
@@ -82,9 +91,9 @@ func exigirDestinatarios(t *testing.T, estado string, obtenidos *Destinatarios, 
 }
 
 // Cada estado se notifica a quien tiene el rol del carril que actúa: Por aprobar, los Jefes de la
-// unidad; Por revisar OAP, la OAP de Planeación; los demás importantes, el responsable. Sin roles
-// del carril, con roles que no se pudieron consultar o de otra unidad, no se recibe; el correo no
-// institucional no se usa.
+// unidad; Por revisar OAP, la OAP de todas las dependencias de Planeación, una vez cada persona;
+// los demás importantes, el responsable. Sin roles del carril, con roles que no se pudieron
+// consultar o de otra unidad, no se recibe; el correo no institucional no se usa.
 func TestLosDestinatariosSiguenElCarrilDeCadaEstado(t *testing.T) {
 	servicio, _ := nuevoServicioDePrueba(t)
 	conDestinatariosDePrueba(servicio)
@@ -159,9 +168,13 @@ func TestCacheRolesGuardaSoloLoQueResponde(t *testing.T) {
 }
 
 // CorreosDeUnidad pide a Terceros las vinculaciones activas de la dependencia y deja solo las de los
-// cargos con unidad, sin repetir.
+// cargos con unidad, con los ids que da Parametros, sin repetir.
 func TestCorreosDeUnidadUsaLosCargosConUnidad(t *testing.T) {
 	servidor := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/parametro" {
+			w.Write([]byte(`{"Success":true,"Status":"200","Data":[{"Id":312,"CodigoAbreviacion":"JO"},{"Id":320,"CodigoAbreviacion":"AS_D"}]}`))
+			return
+		}
 		if r.URL.Path != "/v1/vinculacion" || r.URL.Query().Get("query") != "Activo:true,DependenciaId:11" || r.URL.Query().Get("limit") != "0" {
 			t.Errorf("consulta inesperada a Terceros: %s", r.URL.String())
 		}
@@ -175,12 +188,57 @@ func TestCorreosDeUnidadUsaLosCargosConUnidad(t *testing.T) {
 		]`))
 	}))
 	defer servidor.Close()
-	correos, err := NuevoClienteUnidades(servidor.URL+"/v1", servidor.URL).CorreosDeUnidad("11")
+	correos, err := NuevoClienteUnidades(servidor.URL+"/v1", servidor.URL, servidor.URL+"/v1").CorreosDeUnidad("11")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !reflect.DeepEqual(correos, []string{"jefe@udistrital.edu.co", "asistente@udistrital.edu.co"}) {
 		t.Fatalf("correos = %v", correos)
+	}
+}
+
+// DependenciasPlaneacion lee el correo de la OAP del parámetro CORREO_OAP y devuelve todas las
+// dependencias de Oikos con ese correo. Sin el parámetro, con un correo que no sirve para la
+// consulta o sin dependencias con ese correo, responde error de configuración.
+func TestDependenciasPlaneacionSonLasDelCorreoDeLaOAP(t *testing.T) {
+	valor := `{\"Valor\":\" planeac@udistrital.edu.co \"}`
+	dependencias := `[{"Id":11},{"Id":255}]`
+	consultasOikos := 0
+	servidor := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parametros/parametro_periodo":
+			if r.URL.Query().Get("query") != "ParametroId.CodigoAbreviacion:CORREO_OAP,ParametroId.TipoParametroId.CodigoAbreviacion:P_SISGPLAN,Activo:true" {
+				t.Errorf("consulta inesperada a Parametros: %s", r.URL.String())
+			}
+			w.Write([]byte(`{"Success":true,"Status":"200","Data":[{"Valor":"` + valor + `"}]}`))
+		case "/oikos/dependencia":
+			consultasOikos++
+			if r.URL.Query().Get("query") != "CorreoElectronico:planeac@udistrital.edu.co" {
+				t.Errorf("consulta inesperada a Oikos: %s", r.URL.String())
+			}
+			w.Write([]byte(dependencias))
+		default:
+			t.Errorf("ruta inesperada: %s", r.URL.Path)
+		}
+	}))
+	defer servidor.Close()
+	cliente := NuevoClienteUnidades("", servidor.URL+"/oikos", servidor.URL+"/parametros")
+
+	ids, err := cliente.DependenciasPlaneacion()
+	if err != nil || !reflect.DeepEqual(ids, []string{"11", "255"}) {
+		t.Fatalf("ids = %v, err = %v", ids, err)
+	}
+
+	dependencias = `[{}]`
+	if _, err := cliente.DependenciasPlaneacion(); ComoErrorNegocio(err).Status != http.StatusInternalServerError {
+		t.Fatalf("sin dependencias con el correo: err = %v; se esperaba error de configuración", err)
+	}
+	antes := consultasOikos
+	for _, invalido := range []string{"", `{\"Valor\":\"planeac@udistrital.edu.co,Id:1\"}`, "no es JSON"} {
+		valor = invalido
+		if _, err := cliente.DependenciasPlaneacion(); ComoErrorNegocio(err).Status != http.StatusInternalServerError || consultasOikos != antes {
+			t.Fatalf("valor %q: err = %v, consultas a Oikos = %d; se esperaba error de configuración sin consultar Oikos", invalido, err, consultasOikos-antes)
+		}
 	}
 }
 

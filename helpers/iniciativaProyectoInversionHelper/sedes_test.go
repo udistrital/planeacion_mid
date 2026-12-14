@@ -8,12 +8,12 @@ import (
 	"time"
 )
 
-// oikosDePrueba responde los espacios físicos de tipo SEDE como Oikos (incluye una inactiva y
-// dos sedes con el mismo Codigo).
+// oikosDePrueba responde los espacios físicos del tipo llamado SEDE como Oikos (incluye una inactiva,
+// dos sedes con el mismo Codigo y un espacio de otro tipo, que Oikos no debería mandar).
 func oikosDePrueba(t *testing.T, estado int) *httptest.Server {
 	t.Helper()
 	servidor := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/v1/espacio_fisico" || r.URL.Query().Get("query") != "tipo_espacio_fisico_id:38" {
+		if r.URL.Path != "/v1/espacio_fisico" || r.URL.Query().Get("query") != "TipoEspacio__Nombre:SEDE" {
 			t.Errorf("consulta inesperada a Oikos: %s", r.URL.String())
 		}
 		w.WriteHeader(estado)
@@ -21,7 +21,8 @@ func oikosDePrueba(t *testing.T, estado int) *httptest.Server {
 			{"Id":13,"Estado":"Activo","TipoEspacio":{"Id":38,"Nombre":"SEDE"},"Nombre":"TEATRO CAMARIN DEL CARMEN","Codigo":"FATC"},
 			{"Id":12,"Estado":"Inactivo","TipoEspacio":{"Id":38,"Nombre":"SEDE"},"Nombre":"CENTRO","Codigo":"FC"},
 			{"Id":10,"Estado":"Activo","TipoEspacio":{"Id":38,"Nombre":"SEDE"},"Nombre":"ACADEMICA  LUIS A. CALVO","Codigo":"FALC"},
-			{"Id":18,"Estado":"Activo","TipoEspacio":{"Id":38,"Nombre":"SEDE"},"Nombre":"CALLE 58","Codigo":"FC"}
+			{"Id":18,"Estado":"Activo","TipoEspacio":{"Id":38,"Nombre":"SEDE"},"Nombre":"CALLE 58","Codigo":"FC"},
+			{"Id":501,"Estado":"Activo","TipoEspacio":{"Id":2,"Nombre":"AULAS DE CLASE"},"Nombre":"AULA 101","Codigo":"A101"}
 		]`))
 	}))
 	t.Cleanup(servidor.Close)

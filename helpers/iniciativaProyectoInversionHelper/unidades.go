@@ -23,19 +23,24 @@ type VinculacionTercero struct {
 	DependenciaID int `json:"DependenciaId"`
 }
 
-// FuenteUnidades consulta Terceros y Oikos.
+// FuenteUnidades consulta Terceros, Oikos y Parametros.
 type FuenteUnidades interface {
 	// TerceroDe devuelve el id del tercero con ese documento, o 0 si no existe.
 	TerceroDe(documento string) (int, error)
 	VinculacionesActivas(terceroID int) ([]VinculacionTercero, error)
 	NombreDependencia(dependenciaID int) (string, error)
+	// CargosConUnidad devuelve los ids de los cargos de codigosCargoConUnidad.
+	CargosConUnidad() (map[int]bool, error)
 }
 
-// cargosConUnidad son los cargos con los que Formulación reconoce la unidad de un
-// usuario (GET /v1/formulacion/vinculacion_tercero): vicerrector académico (319),
-// jefe de oficina (312), asistente de dependencia (320) y administrativo de
-// planta (300). Si Formulación cambia esa lista, hay que cambiarla aquí también.
-var cargosConUnidad = map[int]bool{319: true, 312: true, 320: true, 300: true}
+// codigosCargoConUnidad son los cargos con los que una vinculación de Terceros le da al usuario su
+// unidad: jefe de oficina y asistente de dependencia, que es el cargo que deja Gestión de usuarios
+// al dar un rol. Son parámetros de tipo tipoParametroCargo en Parametros; su id cambia en cada
+// ambiente, así que se buscan por código.
+var codigosCargoConUnidad = []string{"JO", "AS_D"}
+
+// tipoParametroCargo es el código del tipo de parámetro de los cargos en Parametros.
+const tipoParametroCargo = "C"
 
 // patronDocumento acepta solo letras y números: el documento va dentro de la
 // consulta de Terceros (query=Numero:<documento>,...) y una coma o dos puntos
@@ -101,8 +106,8 @@ func (u *Unidades) DependenciasDe(documento string) ([]string, error) {
 	return dependencias, nil
 }
 
-// idsDe devuelve los ids de las dependencias de las vinculaciones activas del usuario con los
-// cargos de cargosConUnidad, sin repetir y en el orden de sus vinculaciones.
+// idsDe devuelve los ids de las dependencias de las vinculaciones activas del usuario con un cargo
+// de codigosCargoConUnidad, sin repetir y en el orden de sus vinculaciones.
 func (u *Unidades) idsDe(documento string) ([]int, error) {
 	documento = strings.TrimSpace(documento)
 	if !patronDocumento.MatchString(documento) {
@@ -121,10 +126,14 @@ func (u *Unidades) idsDe(documento string) ([]int, error) {
 	if err != nil {
 		return nil, err
 	}
+	cargos, err := u.fuente.CargosConUnidad()
+	if err != nil {
+		return nil, err
+	}
 	vistas := map[int]bool{}
 	for _, vinculacion := range vinculaciones {
 		dependencia := vinculacion.DependenciaID
-		if !cargosConUnidad[vinculacion.CargoID] || dependencia == 0 || vistas[dependencia] {
+		if !cargos[vinculacion.CargoID] || dependencia == 0 || vistas[dependencia] {
 			continue
 		}
 		vistas[dependencia] = true
@@ -174,26 +183,76 @@ func (c *CacheDependencias) DependenciasDe(documento string) ([]string, error) {
 }
 
 // ---------------------------------------------------------------------------
-// Cliente HTTP de Terceros y Oikos
+// Cliente HTTP de Terceros, Oikos y Parametros
 // ---------------------------------------------------------------------------
 
 // ClienteUnidades implementa FuenteUnidades con HTTP; también da al servicio de iniciativas
 // el nombre de las personas (FuenteNombreTercero), el de las dependencias
-// (FuenteNombreDependencia) y los correos de las notificaciones (FuentePersonas). Trata como
-// error cualquier respuesta distinta de 200.
+// (FuenteNombreDependencia) y los correos y las dependencias de Planeación de las
+// notificaciones (FuentePersonas). Trata como
+// error cualquier respuesta distinta de 200. Los ids de los cargos con unidad los busca en
+// Parametros la primera vez y los guarda en memoria.
 type ClienteUnidades struct {
-	terceros string
-	oikos    string
-	http     *http.Client
+	terceros   string
+	oikos      string
+	parametros string
+	http       *http.Client
+
+	mu     sync.Mutex
+	cargos map[int]bool
 }
 
 // NuevoClienteUnidades crea el cliente. Los hosts incluyen el esquema, como en conf/app.conf.
-func NuevoClienteUnidades(hostTerceros, hostOikos string) *ClienteUnidades {
+func NuevoClienteUnidades(hostTerceros, hostOikos, hostParametros string) *ClienteUnidades {
 	return &ClienteUnidades{
-		terceros: strings.TrimSuffix(hostTerceros, "/"),
-		oikos:    strings.TrimSuffix(hostOikos, "/"),
-		http:     &http.Client{Timeout: 30 * time.Second},
+		terceros:   strings.TrimSuffix(hostTerceros, "/"),
+		oikos:      strings.TrimSuffix(hostOikos, "/"),
+		parametros: strings.TrimSuffix(hostParametros, "/"),
+		http:       &http.Client{Timeout: 30 * time.Second},
 	}
+}
+
+// CargosConUnidad busca en Parametros los ids de los cargos de codigosCargoConUnidad. Los busca la
+// primera vez y los guarda; si falla o falta alguno, no guarda nada y la consulta siguiente los
+// vuelve a buscar.
+func (c *ClienteUnidades) CargosConUnidad() (map[int]bool, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.cargos != nil {
+		return c.cargos, nil
+	}
+	var respuesta struct {
+		Success bool   `json:"Success"`
+		Message string `json:"Message"`
+		Data    []struct {
+			ID     int    `json:"Id"`
+			Codigo string `json:"CodigoAbreviacion"`
+		} `json:"Data"`
+	}
+	consulta := url.QueryEscape("TipoParametroId__CodigoAbreviacion:" + tipoParametroCargo +
+		",CodigoAbreviacion__in:" + strings.Join(codigosCargoConUnidad, "|") + ",Activo:true")
+	ruta := c.parametros + "/parametro?query=" + consulta + "&fields=Id,CodigoAbreviacion&limit=0"
+	if err := c.obtener("Parametros", ruta, &respuesta); err != nil {
+		return nil, err
+	}
+	if !respuesta.Success {
+		return nil, errorServicio("Parametros no respondió los cargos en %s: %s", ruta, respuesta.Message)
+	}
+	cargos := map[int]bool{}
+	encontrados := map[string]bool{}
+	for _, cargo := range respuesta.Data {
+		if cargo.ID != 0 {
+			cargos[cargo.ID] = true
+			encontrados[cargo.Codigo] = true
+		}
+	}
+	for _, codigo := range codigosCargoConUnidad {
+		if !encontrados[codigo] {
+			return nil, errorConfiguracion("Parametros no tiene activo el cargo %s (tipo de parámetro %s), con el que una vinculación de Terceros da la unidad del usuario", codigo, tipoParametroCargo)
+		}
+	}
+	c.cargos = cargos
+	return cargos, nil
 }
 
 // TerceroDe busca el tercero activo por número de documento.
@@ -229,12 +288,16 @@ func (c *ClienteUnidades) CorreoTercero(documento string) (string, error) {
 }
 
 // CorreosDeUnidad devuelve el correo (usuario de WSO2) de quienes tienen en la dependencia una
-// vinculación activa con un cargo de cargosConUnidad: las personas para las que es una de sus
+// vinculación activa con un cargo de codigosCargoConUnidad: las personas para las que es una de sus
 // unidades. Sin repetir y en el orden de las vinculaciones.
 func (c *ClienteUnidades) CorreosDeUnidad(dependenciaID string) ([]string, error) {
 	id, err := strconv.Atoi(strings.TrimSpace(dependenciaID))
 	if err != nil {
 		return nil, errorConfiguracion("la dependencia %q no es un id de Oikos", dependenciaID)
+	}
+	cargos, err := c.CargosConUnidad()
+	if err != nil {
+		return nil, err
 	}
 	var vinculaciones []struct {
 		CargoID            int `json:"CargoId"`
@@ -249,7 +312,7 @@ func (c *ClienteUnidades) CorreosDeUnidad(dependenciaID string) ([]string, error
 	correos := []string{}
 	vistos := map[string]bool{}
 	for _, vinculacion := range vinculaciones {
-		if !cargosConUnidad[vinculacion.CargoID] || vinculacion.TerceroPrincipalID == nil {
+		if !cargos[vinculacion.CargoID] || vinculacion.TerceroPrincipalID == nil {
 			continue
 		}
 		correo := strings.TrimSpace(vinculacion.TerceroPrincipalID.UsuarioWSO2)
@@ -259,6 +322,80 @@ func (c *ClienteUnidades) CorreosDeUnidad(dependenciaID string) ([]string, error
 		}
 	}
 	return correos, nil
+}
+
+// codigoCorreoPlaneacion es el parámetro de SISGPLAN (tipo tipoParametroSisgplan en Parametros) con
+// el correo de la Oficina Asesora de Planeación, el que se edita en Gestión de parámetros.
+const (
+	codigoCorreoPlaneacion = "CORREO_OAP"
+	tipoParametroSisgplan  = "P_SISGPLAN"
+)
+
+// patronCorreo acepta un correo sin espacios, comas ni dos puntos: va dentro de la consulta de Oikos
+// (query=CorreoElectronico:<correo>) y una coma o dos puntos agregarían condiciones a esa consulta.
+var patronCorreo = regexp.MustCompile(`^[^\s,:@]+@[^\s,:@]+$`)
+
+// DependenciasPlaneacion devuelve los ids de las dependencias de Oikos que son la Oficina Asesora
+// de Planeación: las que tienen el correo del parámetro codigoCorreoPlaneacion, el mismo criterio
+// con el que Gestión de usuarios decide quién puede ser asistente de Planeación. Oikos no les da
+// código a las dependencias y la OAP puede tener más de una. Se consulta en cada notificación, así
+// que un cambio del parámetro se aplica de inmediato.
+func (c *ClienteUnidades) DependenciasPlaneacion() ([]string, error) {
+	correo, err := c.correoPlaneacion()
+	if err != nil {
+		return nil, err
+	}
+	var dependencias []struct {
+		ID int `json:"Id"`
+	}
+	consulta := url.QueryEscape("CorreoElectronico:" + correo)
+	if err := c.obtener("Oikos", c.oikos+"/dependencia?query="+consulta+"&fields=Id&limit=0", &dependencias); err != nil {
+		return nil, err
+	}
+	ids := []string{}
+	for _, dependencia := range dependencias {
+		if dependencia.ID != 0 {
+			ids = append(ids, strconv.Itoa(dependencia.ID))
+		}
+	}
+	if len(ids) == 0 {
+		return nil, errorConfiguracion("Oikos no tiene ninguna dependencia con el correo %s del parámetro %s: no se sabe a quién avisar en Por revisar OAP", correo, codigoCorreoPlaneacion)
+	}
+	return ids, nil
+}
+
+// correoPlaneacion lee en Parametros el correo de la Oficina Asesora de Planeación. El valor del
+// parámetro es un JSON con el correo en Valor.
+func (c *ClienteUnidades) correoPlaneacion() (string, error) {
+	var respuesta struct {
+		Success bool   `json:"Success"`
+		Message string `json:"Message"`
+		Data    []struct {
+			Valor string `json:"Valor"`
+		} `json:"Data"`
+	}
+	consulta := url.QueryEscape("ParametroId.CodigoAbreviacion:" + codigoCorreoPlaneacion +
+		",ParametroId.TipoParametroId.CodigoAbreviacion:" + tipoParametroSisgplan + ",Activo:true")
+	ruta := c.parametros + "/parametro_periodo?query=" + consulta + "&fields=Valor&limit=0"
+	if err := c.obtener("Parametros", ruta, &respuesta); err != nil {
+		return "", err
+	}
+	if !respuesta.Success {
+		return "", errorServicio("Parametros no respondió el parámetro %s en %s: %s", codigoCorreoPlaneacion, ruta, respuesta.Message)
+	}
+	for _, registro := range respuesta.Data {
+		var valor struct {
+			Valor string `json:"Valor"`
+		}
+		if json.Unmarshal([]byte(registro.Valor), &valor) != nil {
+			continue
+		}
+		correo := strings.TrimSpace(valor.Valor)
+		if patronCorreo.MatchString(correo) {
+			return correo, nil
+		}
+	}
+	return "", errorConfiguracion("Parametros no tiene activo el parámetro %s (tipo %s) con un correo válido: es el correo de la Oficina Asesora de Planeación y se edita en Gestión de parámetros", codigoCorreoPlaneacion, tipoParametroSisgplan)
 }
 
 // terceroDeTerceros es la parte del tercero que se usa aquí.

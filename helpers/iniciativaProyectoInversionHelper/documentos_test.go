@@ -256,9 +256,29 @@ func TestValidarDocumento(t *testing.T) {
 	exigirError(t, errores, "carta_presentacion", "carta_presentacion: el archivo no quedó bien adjuntado.")
 }
 
+// documentosCrudDePrueba responde el tipo de documento como documentos_crud: el tipo con el id dado,
+// o [{}] si id es 0 (no existe). Cuenta las consultas.
+func documentosCrudDePrueba(t *testing.T, w http.ResponseWriter, r *http.Request, id int, consultas *int) {
+	t.Helper()
+	*consultas++
+	if r.Method != http.MethodGet || r.URL.Query().Get("query") != "CodigoAbreviacion:DOCS_FORM_INV,Activo:true" {
+		t.Errorf("consulta inesperada a documentos_crud: %s %s", r.Method, r.URL.String())
+	}
+	if id == 0 {
+		w.Write([]byte(`[{}]`))
+		return
+	}
+	json.NewEncoder(w).Encode([]map[string]interface{}{{"Id": id}})
+}
+
 func TestClienteGestorDocumental(t *testing.T) {
 	var recibido []map[string]interface{}
+	consultasTipo := 0
 	servidor := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/tipo_documento" {
+			documentosCrudDePrueba(t, w, r, 77, &consultasTipo)
+			return
+		}
 		if r.Method != http.MethodPost || r.URL.Path != "/document/uploadAnyFormat" {
 			t.Errorf("solicitud inesperada: %s %s", r.Method, r.URL.Path)
 		}
@@ -279,7 +299,7 @@ func TestClienteGestorDocumental(t *testing.T) {
 		}
 	}))
 	defer servidor.Close()
-	cliente := NuevoClienteGestorDocumental(servidor.URL + "/")
+	cliente := NuevoClienteGestorDocumental(servidor.URL+"/", servidor.URL)
 
 	archivo, err := cliente.Subir(DocumentoGestor{Nombre: "carta.pdf", Descripcion: "Carta", Contenido: "JVBERi0="})
 	if err != nil {
@@ -288,7 +308,7 @@ func TestClienteGestorDocumental(t *testing.T) {
 	if *archivo != (ArchivoGestor{ID: 7, Enlace: "uuid-7"}) {
 		t.Fatalf("archivo = %+v", archivo)
 	}
-	esperado := map[string]interface{}{"IdTipoDocumento": float64(tipoDocumentoGestor), "nombre": "carta.pdf", "descripcion": "Carta", "metadatos": map[string]interface{}{}, "file": "JVBERi0="}
+	esperado := map[string]interface{}{"IdTipoDocumento": float64(77), "nombre": "carta.pdf", "descripcion": "Carta", "metadatos": map[string]interface{}{}, "file": "JVBERi0="}
 	if len(recibido) != 1 || !reflect.DeepEqual(recibido[0], esperado) {
 		t.Fatalf("cuerpo recibido = %+v", recibido)
 	}
@@ -306,6 +326,40 @@ func TestClienteGestorDocumental(t *testing.T) {
 		if negocio.Status != http.StatusBadGateway || negocio.Mensaje != caso.mensaje || !strings.Contains(negocio.Detalle, caso.enElDetalle) {
 			t.Errorf("%s: error = %+v", caso.nombre, negocio)
 		}
+	}
+	if consultasTipo != 1 {
+		t.Fatalf("el tipo de documento se buscó %d veces; se esperaba una", consultasTipo)
+	}
+}
+
+// Sin el tipo de documento en documentos_crud no se sube nada y el log dice qué falta; cuando
+// aparece, la carga siguiente lo encuentra. Sin DocumentosService no se consulta nada.
+func TestClienteGestorDocumentalSinElTipoDeDocumento(t *testing.T) {
+	idTipo, consultasTipo, subidas := 0, 0, 0
+	servidor := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/tipo_documento" {
+			documentosCrudDePrueba(t, w, r, idTipo, &consultasTipo)
+			return
+		}
+		subidas++
+		json.NewEncoder(w).Encode(map[string]interface{}{"Status": "200", "res": map[string]interface{}{"Id": 7, "Enlace": "uuid-7"}})
+	}))
+	defer servidor.Close()
+	cliente := NuevoClienteGestorDocumental(servidor.URL, servidor.URL)
+	documento := DocumentoGestor{Nombre: "carta.pdf", Contenido: "JVBERi0="}
+
+	_, err := cliente.Subir(documento)
+	if negocio := ComoErrorNegocio(err); negocio.Status != http.StatusInternalServerError || !strings.Contains(negocio.Detalle, "DOCS_FORM_INV") || subidas != 0 {
+		t.Fatalf("sin el tipo: error = %+v, subidas = %d", negocio, subidas)
+	}
+	idTipo = 209
+	if _, err := cliente.Subir(documento); err != nil || subidas != 1 || consultasTipo != 2 {
+		t.Fatalf("con el tipo: err = %v, subidas = %d, consultas = %d", err, subidas, consultasTipo)
+	}
+
+	_, err = NuevoClienteGestorDocumental(servidor.URL, "").Subir(documento)
+	if negocio := ComoErrorNegocio(err); negocio.Status != http.StatusInternalServerError || !strings.Contains(negocio.Detalle, "DOCUMENTOS_SERVICE") || consultasTipo != 2 {
+		t.Fatalf("sin DocumentosService: error = %+v, consultas = %d", negocio, consultasTipo)
 	}
 }
 
