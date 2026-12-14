@@ -2,7 +2,7 @@
   "catalogo": "posiciones_actor",
   "nombre": "Posición del actor frente al proyecto",
   "modulo": "Identificación",
-  "fuente": "Lista de la plantilla de iniciativas. No sale del Excel del instrumento: extraer-catalogos.js no la genera.",
+  "fuente": "Lista de la plantilla de iniciativas. No sale del Excel del instrumento.",
   "observaciones": [
     "Se usa en Participantes > Posición."
   ],

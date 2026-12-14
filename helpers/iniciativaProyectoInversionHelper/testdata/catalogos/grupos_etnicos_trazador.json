@@ -2,7 +2,7 @@
   "catalogo": "grupos_etnicos_trazador",
   "nombre": "Comunidades del Trazador Presupuestal de Grupos Étnicos",
   "modulo": "Identificación",
-  "fuente": "Formato de Planeación «Trazadores presupuestales» (imagen, 18 nov 2026), columna «Discriminado» de Grupos Étnicos. No sale del Excel del instrumento: extraer-catalogos.js no la genera.",
+  "fuente": "Formato de Planeación «Trazadores presupuestales», columna «Discriminado» de Grupos Étnicos. No sale del Excel del instrumento.",
   "observaciones": [
     "Se usa en Trazadores presupuestales: las subfilas de Grupos Étnicos, cada una con su número de beneficiarios.",
     "El padre es el código del trazador en trazadores_presupuestales.",

@@ -9,7 +9,7 @@ import (
 // estado-submodulo de planes_crud). Son propios de las iniciativas para proyectos de inversión
 // para no mezclarse con los proyectos MACRO (PRI_SP) ni con Formulación.
 //
-// El flujo está en docs/Máquina de estados - Iniciativas para proyectos de inversión.md:
+// El flujo:
 //
 //	Sin formular → En formulación → Por aprobar → Por revisar OAP → En revisión OAP
 //	En revisión OAP → Aprobado, si todos los submódulos quedan aprobados
@@ -313,7 +313,7 @@ func (c *catalogosSistema) asegurar() error {
 
 // comoCargarEstados va en el log (nunca en la respuesta) cuando faltan el tipo de
 // plan, los estados o el tipo de seguimiento.
-const comoCargarEstados = "El tipo de plan, los estados y el tipo de seguimiento se crean con database local/construccion-proyecto-inversion/cargar-estados.js."
+const comoCargarEstados = "El tipo de plan, los estados y el tipo de seguimiento de las iniciativas se crean en tipo-plan, estado-plan, estado-submodulo y tipo-seguimiento de planes_crud."
 
 // faltaCatalogo convierte la falta de un registro base (tipo de plan o estado) en
 // un error de configuración. Las fallas del servicio se devuelven tal cual.

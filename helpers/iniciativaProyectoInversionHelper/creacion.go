@@ -40,7 +40,7 @@ func (s *Servicio) plantillaVigente() (string, error) {
 	}
 	if len(plantillas) == 0 {
 		return "", errorConflicto("No hay una plantilla de iniciativas para proyectos de inversión disponible para crear la iniciativa. Comuníquese con el administrador del sistema.").
-			conDetalle("no hay plantillas %s activas con submódulos. Se carga con database local/construccion-proyecto-inversion/cargar-construccion.js.", CodigoTipoPlanIniciativa)
+			conDetalle("no hay plantillas %s activas con submódulos", CodigoTipoPlanIniciativa)
 	}
 	return plantillas[0].ID, nil
 }

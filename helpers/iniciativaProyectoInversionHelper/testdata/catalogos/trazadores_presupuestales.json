@@ -2,7 +2,7 @@
   "catalogo": "trazadores_presupuestales",
   "nombre": "Trazadores presupuestales",
   "modulo": "Identificación",
-  "fuente": "Formato de Planeación «Trazadores presupuestales» (imagen, 18 nov 2026): nombre completo y descripción de cada trazador. No sale del Excel del instrumento: extraer-catalogos.js no la genera.",
+  "fuente": "Formato de Planeación «Trazadores presupuestales»: nombre completo y descripción de cada trazador. No sale del Excel del instrumento.",
   "observaciones": [
     "Se usa en Trazadores presupuestales: una fila por trazador; se llenan solo los que aplican.",
     "La descripción es la ayuda que el formato muestra en gris; el formulario la muestra bajo el nombre del trazador.",

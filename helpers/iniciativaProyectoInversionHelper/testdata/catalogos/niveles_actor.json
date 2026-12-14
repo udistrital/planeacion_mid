@@ -2,7 +2,7 @@
   "catalogo": "niveles_actor",
   "nombre": "Nivel del actor",
   "modulo": "Identificación",
-  "fuente": "Lista de la plantilla de iniciativas. No sale del Excel del instrumento: extraer-catalogos.js no la genera.",
+  "fuente": "Lista de la plantilla de iniciativas. No sale del Excel del instrumento.",
   "observaciones": [
     "Se usa en Participantes > Actor."
   ],

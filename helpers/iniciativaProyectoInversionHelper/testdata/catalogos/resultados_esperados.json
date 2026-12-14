@@ -2,7 +2,7 @@
   "catalogo": "resultados_esperados",
   "nombre": "Resultados esperados del proyecto",
   "modulo": "Identificación",
-  "fuente": "Lista entregada por Planeación (imagen \"Resultados esperados del proyecto\", 17 nov 2026). No sale del Excel del instrumento: extraer-catalogos.js no la genera.",
+  "fuente": "Lista entregada por Planeación: «Resultados esperados del proyecto». No sale del Excel del instrumento.",
   "observaciones": [
     "La lista repite «Número de aulas asistidas de docencia»; se dejó solo la primera.",
     "«Otro: ¿Cuál?» quedó con el código Otro. Es la última fila de la tabla de Resultados esperados; en ella se escribe cuál («cual», solo_si sobre origen)."

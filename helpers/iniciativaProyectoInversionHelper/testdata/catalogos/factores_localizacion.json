@@ -2,7 +2,7 @@
   "catalogo": "factores_localizacion",
   "nombre": "Factores que inciden en la localización",
   "modulo": "Preparación",
-  "fuente": "Factores de localización de la plantilla de iniciativas. No sale del Excel del instrumento: extraer-catalogos.js no la genera.",
+  "fuente": "Factores de localización de la plantilla de iniciativas. No sale del Excel del instrumento.",
   "observaciones": [
     "Se usa en Localización > Factores que inciden en la localización: se marcan con casillas los que aplican."
   ],

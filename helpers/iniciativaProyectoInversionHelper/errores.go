@@ -7,7 +7,7 @@ import (
 )
 
 // Mensajes para cuando el usuario no puede corregir la causa. La causa técnica
-// (servicio, ruta, código, script de carga) va en el Detalle del error.
+// (servicio, ruta, colección, código) va en el Detalle del error.
 const (
 	mensajeErrorInterno      = "Ocurrió un error inesperado. Intente de nuevo más tarde."
 	mensajeServicio          = "No fue posible consultar la información en este momento. Intente de nuevo más tarde."
@@ -17,7 +17,7 @@ const (
 
 // ErrorNegocio es un error con el código HTTP y el mensaje que ve el usuario y,
 // si es de validación, el detalle por campo. Mensaje llega a la pantalla, así que
-// no lleva nombres de servicios, rutas, colecciones, códigos ni scripts: eso va
+// no lleva nombres de servicios, rutas, colecciones ni códigos: eso va
 // en Detalle, que el controlador escribe en el log y nunca envía al cliente.
 type ErrorNegocio struct {
 	Status  int

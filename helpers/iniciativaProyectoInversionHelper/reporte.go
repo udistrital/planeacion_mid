@@ -16,8 +16,7 @@ import (
 
 // El reporte de una iniciativa aprobada es un PDF con todo lo diligenciado. Cuando queda aprobada, el
 // mid arma sus datos (armado_reporte.go), plantillas_mid llena con ellos la plantilla registrada en
-// plantillas_crud (docs/Plantilla PDF - Iniciativas para proyectos de inversión.html) y la convierte en PDF, y el PDF
-// se sube al gestor documental; su enlace queda en el documento_id del plan. Se genera una sola vez,
+// plantillas_crud y la convierte en PDF, y el PDF se sube al gestor documental; su enlace queda en el documento_id del plan. Se genera una sola vez,
 // porque después de aprobada nadie edita la iniciativa.
 
 // nombreArchivoReporte es el nombre del PDF en el gestor documental y en el visor.

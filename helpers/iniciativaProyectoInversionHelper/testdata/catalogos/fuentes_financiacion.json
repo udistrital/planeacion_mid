@@ -2,7 +2,7 @@
   "catalogo": "fuentes_financiacion",
   "nombre": "Fuentes de financiación",
   "modulo": "Preparación",
-  "fuente": "Formato de Planeación «Fuentes de financiación» (imagen, 19 nov 2026). No sale del Excel del instrumento: extraer-catalogos.js no la genera.",
+  "fuente": "Formato de Planeación «Fuentes de financiación». No sale del Excel del instrumento.",
   "observaciones": [
     "Se usa en Fuentes de financiación: una fila por fuente; se llenan solo las que financian el proyecto.",
     "El formato trae el código y el nombre juntos (p. ej. «1-100-I013_VA-Estampilla Universidad Distrital»): el código es lo que va antes del primer «_» o espacio y el nombre, lo demás. El formulario muestra el código en su propia columna, antes del nombre.",

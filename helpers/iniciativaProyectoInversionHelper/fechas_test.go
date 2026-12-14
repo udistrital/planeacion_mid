@@ -173,7 +173,7 @@ func TestSinTipoDeSeguimientoNoSeFormulaHastaQueSeCargue(t *testing.T) {
 
 	_, err := servicio.CrearIniciativa(SolicitudCrearIniciativa{Actor: formulador(), PlantillaID: "plantilla-1", DependenciaID: "dep-1"})
 	exigirStatus(t, err, http.StatusInternalServerError)
-	exigirMensajeParaUsuario(t, err, "cargar-estados.js")
+	exigirMensajeParaUsuario(t, err, comoCargarEstados)
 
 	repo.catalogos[RecursoTipoSeguimiento] = tipos
 	crearIniciativaDePrueba(t, servicio)

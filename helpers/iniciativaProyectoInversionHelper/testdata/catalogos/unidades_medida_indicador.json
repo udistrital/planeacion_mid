@@ -2,7 +2,7 @@
   "catalogo": "unidades_medida_indicador",
   "nombre": "Unidad de medida de cada indicador de producto",
   "modulo": "Preparación",
-  "fuente": "Catálogo de productos - 01 de diciembre del 2026 (CATALOGO_DE_PRODUCTOS.xlsx), hoja 'Catálogo de Productos MGA-PIIP' desde la fila 4",
+  "fuente": "Catálogo de productos del DNP, hoja 'Catálogo de Productos MGA-PIIP' desde la fila 4",
   "observaciones": [
     "Un elemento por indicador de producto: el código es el del indicador (catálogo indicadores_producto) y el nombre, su unidad de medida."
   ],

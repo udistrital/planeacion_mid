@@ -9,10 +9,10 @@ import (
 )
 
 // Los mensajes llegan tal cual a la pantalla del usuario; la causa técnica
-// (scripts de carga, servicios, rutas, códigos) solo puede ir en Detalle.
+// (servicios, rutas, códigos) solo puede ir en Detalle.
 
 // fragmentosTecnicos no deben aparecer en un mensaje para el usuario.
-var fragmentosTecnicos = []string{".js", "database local", "planes_crud", "IPI_SP", "_SUB", "estado-submodulo", "tipo-plan", "HTTP", "JSON", "dial tcp", "Cast to"}
+var fragmentosTecnicos = []string{".js", "planes_crud", "IPI_SP", "_SUB", "estado-submodulo", "tipo-plan", "HTTP", "JSON", "dial tcp", "Cast to"}
 
 func exigirMensajeParaUsuario(t *testing.T, err error, detalleEsperado string) *ErrorNegocio {
 	t.Helper()
@@ -31,38 +31,38 @@ func exigirMensajeParaUsuario(t *testing.T, err error, detalleEsperado string) *
 	return negocio
 }
 
-func TestSinTipoDePlanElUsuarioNoVeElScriptDeCarga(t *testing.T) {
+func TestSinTipoDePlanElUsuarioNoVeLaCausaTecnica(t *testing.T) {
 	repo := nuevoRepoMemoria()
 	delete(repo.catalogos, RecursoTipoPlan)
 	servicio := conPersonasDePrueba(NuevoServicio(repo, definicionFija{definicionDePrueba(t)}, catalogosDePrueba(), nil))
 
 	_, err := servicio.ListarIniciativas(oap())
-	negocio := exigirMensajeParaUsuario(t, err, "cargar-estados.js")
+	negocio := exigirMensajeParaUsuario(t, err, comoCargarEstados)
 	if negocio.Mensaje != mensajeConfiguracion {
 		t.Fatalf("mensaje = %q", negocio.Mensaje)
 	}
 }
 
-func TestSinEstadoDeSubmoduloElUsuarioNoVeElScriptDeCarga(t *testing.T) {
+func TestSinEstadoDeSubmoduloElUsuarioNoVeLaCausaTecnica(t *testing.T) {
 	repo := nuevoRepoMemoria()
 	repo.catalogos[RecursoEstadoSubmodulo] = repo.catalogos[RecursoEstadoSubmodulo][1:]
 	servicio := conPersonasDePrueba(NuevoServicio(repo, definicionFija{definicionDePrueba(t)}, catalogosDePrueba(), nil))
 
 	_, err := servicio.ListarIniciativas(oap())
-	exigirMensajeParaUsuario(t, err, "cargar-estados.js")
+	exigirMensajeParaUsuario(t, err, comoCargarEstados)
 }
 
-func TestSinPlantillaElUsuarioNoVeElScriptDeCarga(t *testing.T) {
+func TestSinPlantillaElUsuarioNoVeLaCausaTecnica(t *testing.T) {
 	servicio := conPersonasDePrueba(NuevoServicio(nuevoRepoMemoria(), definicionesPorPlantilla{}, catalogosDePrueba(), nil))
 	_, err := servicio.CrearIniciativa(SolicitudCrearIniciativa{Actor: formulador(), DependenciaID: "dep-1"})
 	exigirStatus(t, err, http.StatusConflict)
-	exigirMensajeParaUsuario(t, err, "cargar-construccion.js")
+	exigirMensajeParaUsuario(t, err, "no hay plantillas IPI_SP activas")
 }
 
-func TestCatalogoVacioElUsuarioNoVeElScriptDeCarga(t *testing.T) {
+func TestCatalogoVacioElUsuarioNoVeLaCausaTecnica(t *testing.T) {
 	_, err := NuevosCatalogosConCache(&repoCatalogosContado{}, time.Hour).Catalogo("productos")
 	exigirStatus(t, err, http.StatusNotFound)
-	exigirMensajeParaUsuario(t, err, "cargar-catalogos.js")
+	exigirMensajeParaUsuario(t, err, "el catálogo productos no existe en elemento_catalogo")
 }
 
 func TestLosMensajesTecnicosDelCrudVanSoloAlLog(t *testing.T) {

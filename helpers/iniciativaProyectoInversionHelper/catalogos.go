@@ -105,7 +105,7 @@ func (p *CatalogosConCache) Catalogo(nombre string) (*Catalogo, error) {
 	}
 	if len(items) == 0 {
 		return nil, errorNoEncontrado("No se encontraron las opciones de este campo. Comuníquese con el administrador del sistema.").
-			conDetalle("el catálogo %s no existe en elemento_catalogo o no tiene elementos activos. Se carga con database local/construccion-proyecto-inversion/cargar-catalogos.js.", nombre)
+			conDetalle("el catálogo %s no existe en elemento_catalogo o no tiene elementos activos", nombre)
 	}
 	catalogo := NuevoCatalogo(nombre, items)
 	p.mu.Lock()

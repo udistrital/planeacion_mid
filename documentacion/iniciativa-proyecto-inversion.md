@@ -14,7 +14,7 @@ Formulación de las iniciativas para proyectos de inversión a partir de plantil
 
 | Qué | Dónde (planes_crud) |
 |---|---|
-| Plantilla | `plan` con `formato: true` y `tipo_plan_id` = tipo `IPI_SP`; sus nodos en `subgrupo` / `subgrupo_detalle` (se carga con `database local/construccion-proyecto-inversion/cargar-construccion.js`). **Primer nivel = módulos** (`dato.modulo: true`: Identificación, Preparación y Anexos; el mid no depende de cuántos haya). **Segundo nivel = submódulos (hojas)**, con clave única en toda la plantilla |
+| Plantilla | `plan` con `formato: true` y `tipo_plan_id` = tipo `IPI_SP`; sus nodos en `subgrupo` / `subgrupo_detalle`. **Primer nivel = módulos** (`dato.modulo: true`: Identificación, Preparación y Anexos; el mid no depende de cuántos haya). **Segundo nivel = submódulos (hojas)**, con clave única en toda la plantilla |
 | Iniciativa | `plan` de tipo `IPI_SP` con `formato: false`, `formato_id` = plantilla, `dependencia_id`, `estado_plan_id` (estado general), `responsable` (documento de quien la creó) y `responsable_nombre` (su nombre en Terceros al crearla), si se enviaron, `vigencia_aplica` (JSON de vigencias) y, aprobada, `documento_id` (enlace de su reporte en PDF en el gestor documental, ver «Reporte en PDF») |
 | Datos de cada submódulo | `submodulo_iniciativa`: un documento por iniciativa y submódulo, con `dato` (JSON legible armado con las claves de la plantilla), `observaciones`, `estado_submodulo_id` y `version` |
 
@@ -24,7 +24,7 @@ Formulación de las iniciativas para proyectos de inversión a partir de plantil
 
 **Cada nodo de la plantilla tiene en `dato`:**
 - Una `clave` técnica, única entre hermanos.
-- Las propiedades de su tipo (ver «Reglas» más abajo; `database local/construccion-proyecto-inversion/cargar-construccion.js` las valida al cargar la plantilla).
+- Las propiedades de su tipo (ver «Reglas» más abajo).
 
 Ejemplo de `dato` del submódulo `problematica` (en el API del mid viaja como `datos`):
 
@@ -46,7 +46,7 @@ Ejemplo de `dato` del submódulo `problematica` (en el API del mid viaja como `d
 
 Todos responden `{ Success, Status, Message, Data }` con el **código HTTP real**.
 
-`Message` es lo que ve el usuario: el cliente lo muestra tal cual. Por eso no lleva nombres de servicios, rutas, colecciones, códigos ni scripts. La causa técnica (`Detalle` de `ErrorNegocio`) solo va al log del mid. Si faltan los datos base del módulo (tipo de plan o estados) o la plantilla está mal armada, responde 500 con un mensaje general, y el log dice qué falta y con qué script se carga. Los mensajes técnicos del crud tampoco llegan al usuario; solo pasa el del 409 (el submódulo cambió desde que se consultó).
+`Message` es lo que ve el usuario: el cliente lo muestra tal cual. Por eso no lleva nombres de servicios, rutas, colecciones ni códigos. La causa técnica (`Detalle` de `ErrorNegocio`) solo va al log del mid. Si faltan los datos base del módulo (tipo de plan o estados) o la plantilla está mal armada, responde 500 con un mensaje general, y el log dice qué falta. Los mensajes técnicos del crud tampoco llegan al usuario; solo pasa el del 409 (el submódulo cambió desde que se consultó).
 
 **Quién hace la solicitud (actor):** cada solicitud lleva el documento del usuario y todos sus roles. Las consultas los llevan en la URL (`?usuario=<documento>&roles=A,B`) y las escrituras, en el cuerpo (`usuario`, `roles`), junto a sus campos. Sin ellos responde 400. Con ellos el mid decide qué puede hacer el usuario (ver «Permisos»). Las consultas de la definición, de un submódulo, del reporte, de los catálogos y de las unidades, y las fechas de formulación, no los piden.
 
@@ -104,7 +104,7 @@ Los errores llegan como `[{ ruta, mensaje }]`. La ruta usa el formato `causas_di
 
 ### Estados
 
-El flujo completo, con quién puede qué, está en `docs/Máquina de estados - Iniciativas para proyectos de inversión.md` (y su diagrama `.drawio`). Los estados se buscan por `codigo_abreviacion`; los crea y actualiza `database local/construccion-proyecto-inversion/cargar-estados.js`, que también renombra en el mismo registro los códigos viejos (`AV_IPI` → `APR_IPI`, `SO_SUB` → `APR_SUB`). Son códigos propios para que las iniciativas no aparezcan en las bandejas de Formulación, que usan `EF_SP`, `ER_SP`, etc.
+Los estados se buscan por `codigo_abreviacion`. Son códigos propios para que las iniciativas no aparezcan en las bandejas de Formulación, que usan `EF_SP`, `ER_SP`, etc.
 
 | N.° | Iniciativa (`estado-plan`) | Qué significa |
 |:---:|---|---|
@@ -176,7 +176,7 @@ Las iniciativas se trabajan solo en las fechas que Planeación habilita para cad
 - **Qué unidad cuenta:** la `dependencia_id` de la iniciativa (al crearla, la de la solicitud), no la de quien la abre. Rige el registro activo más reciente (`fecha_modificacion`) que tiene esa unidad, con o sin vigencia (`periodoQueRige`), y la unidad formula si ese registro cubre hoy, por día en hora de Bogotá e inclusivo en los dos extremos (`unidadHabilitada`).
 - **Al habilitar,** cada unidad elegida sale de los demás registros (el que queda sin unidades se inactiva) y entra al registro activo con el mismo rango, comparado por día, o a uno nuevo sin `periodo_id`. Primero se escribe el registro que queda con las unidades y después los demás, para que una falla a mitad de camino no deje unidades sin fechas. Si dos personas guardan a la vez, una unidad puede quedar en dos registros: rige el último que se guardó. La consulta por unidad lee el mismo registro que rige.
 - **En las consultas:** el listado y la vista general traen `fuera_de_fechas`: el usuario tendría algo que hacer en ese estado, pero hoy no hay fechas para la unidad. Entonces sus `permisos` no habilitan nada y cada acción trae el mensaje de fechas como motivo. Los registros se leen una vez por consulta, y solo si el usuario tiene algo que hacer en alguna iniciativa. Si no se pueden leer (falla el crud o un registro está mal formado), la iniciativa se muestra fuera de fechas y el motivo va al log; al escribir, ese error se responde (502 o 500).
-- **El tipo de seguimiento** se busca por código (lo crea `cargar-estados.js`) y queda en memoria cuando existe. Sin él, las iniciativas se consultan, pero no se crean ni se formulan (500, con el motivo en el log).
+- **El tipo de seguimiento** se busca por código y queda en memoria cuando existe. Sin él, las iniciativas se consultan, pero no se crean ni se formulan (500, con el motivo en el log).
 
 ### Observaciones
 
@@ -198,7 +198,7 @@ Cada submódulo guarda un **historial** de observaciones en `submodulo_iniciativ
 
 ### Reporte en PDF
 
-Una iniciativa Aprobada tiene un reporte en PDF con todo lo diligenciado. Se genera con los servicios de plantillas de OAS: el HTML (`docs/Plantilla PDF - Iniciativas para proyectos de inversión.html`) está registrado en `plantillas_crud`, y `plantillas_mid` lo llena con los datos que le manda el mid y lo convierte en PDF.
+Una iniciativa Aprobada tiene un reporte en PDF con todo lo diligenciado. Se genera con los servicios de plantillas de OAS: el HTML está registrado en `plantillas_crud`, y `plantillas_mid` lo llena con los datos que le manda el mid y lo convierte en PDF.
 
 - **Cuándo:** al quedar Aprobado (el cambio automático tras el último veredicto, en `cerrarRevision`), en segundo plano, para no demorar el veredicto. El mid arma los datos, pide el PDF a `plantillas_mid` (`POST /plantilla/renderizar` con `{ plantilla_id, data }`; responde el PDF en base64), lo sube al gestor documental con el cliente de los anexos (tipo de documento 209, nombre «Iniciativa aprobada.pdf») y guarda su enlace en `documento_id` del plan. Se genera una sola vez: una aprobada ya no se edita, así que el PDF queda como se aprobó, aunque después cambie un catálogo o un plan de Articulación.
 - **Si falla** (`plantillas_mid`, el gestor o un catálogo que no responde), la iniciativa queda aprobada igual y el motivo va al log; el reporte se genera la primera vez que se pida. Un candado por iniciativa evita subirlo dos veces: quien lo pide mientras se genera espera y recibe ese.
@@ -250,7 +250,7 @@ go test ./helpers/iniciativaProyectoInversionHelper/
 ```
 
 Cubren:
-- Validación de la iniciativa de ejemplo (`testdata/iniciativa_ejemplo.json`, copia de `database local/construccion-proyecto-inversion/iniciativa.ejemplo.json`) con la plantilla vigente sin Anexos (`testdata/iniciativa.plantilla.json`) y copias de los catálogos (`testdata/catalogos/`).
+- Validación de la iniciativa de ejemplo (`testdata/iniciativa_ejemplo.json`) con la plantilla vigente sin Anexos (`testdata/iniciativa.plantilla.json`) y copias de los catálogos (`testdata/catalogos/`).
 - Caché de catálogos: vigencia, catálogo vacío, error del crud y nombre inválido.
 - Estados y transiciones: cada acción permitida y rechazada por estado y por requisito, y el cambio automático tras la revisión.
 - Permisos: el rol de cada carril según la jerarquía, la acción de cada submódulo, la caché de unidades y el error sin fuente de unidades.
@@ -263,6 +263,6 @@ Cubren:
 - Reporte en PDF: los datos de la iniciativa de ejemplo (portada con el responsable o «—» sin él, catálogos como en el formulario, valores traídos de otro submódulo, totales, fichas, matriz volteada, ningún id), que los textos lleguen a `plantillas_mid` escapados para HTML, que un catálogo que no responde impida generarlo, el formato de las cifras y la fecha en hora de Colombia; que se genere una sola vez al aprobar, que el listado y la vista general lo ofrezcan solo entonces, que si falla se genere al pedirlo, el 409 antes de Aprobado y el 403 a quien no consulta la iniciativa, que sin `plantillas_mid` la aprobación siga; y el cliente de `plantillas_mid` contra un servidor de prueba (exige un PDF, `Success: false` es error).
 - Carga del árbol y caché de definiciones: una lectura por plantilla, compartida por las peticiones simultáneas; un error o una lectura interrumpida no se guardan.
 
-**Contra un crud real:** carga el tipo de plan y los estados (`cargar-estados.js`), los catálogos (`cargar-catalogos.js`) y la plantilla (`cargar-construccion.js`), todos en `database local/construccion-proyecto-inversion/`.
+**Contra un crud real:** el crud debe tener el tipo de plan `IPI_SP` con sus estados, el tipo de seguimiento `FIPI_SP`, los catálogos en `elemento_catalogo` y una plantilla `IPI_SP` con `formato: true`.
 
 **Rutas generadas:** si se cambian las anotaciones `@router`, hay que regenerar `routers/commentsRouter_controllers.go`. Fuera del GOPATH, Beego no lo regenera al arrancar: `bee generate routers` lo genera en `routers/commentsRouter.go` con los imports de Beego v2; se pasan a `github.com/astaxie/beego`, las rutas entre comillas en vez de acentos graves, se guarda como `commentsRouter_controllers.go` (borrando el otro) y se le pasa `gofmt`.
