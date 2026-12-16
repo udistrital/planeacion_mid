@@ -193,7 +193,8 @@ func (r *repoMemoria) ActualizarSubmodulo(id string, cambios CambiosSubmodulo) (
 	return &copia, nil
 }
 
-// AgregarObservacion imita el $push del crud: agrega al historial sin tocar la versión.
+// AgregarObservacion imita el $push del crud: agrega al historial y, si trae estado, lo cambia y
+// sube la versión.
 func (r *repoMemoria) AgregarObservacion(id string, nueva NuevaObservacion) (*SubmoduloIniciativa, error) {
 	submodulo, existe := r.submodulos[id]
 	if !existe {
@@ -202,7 +203,10 @@ func (r *repoMemoria) AgregarObservacion(id string, nueva NuevaObservacion) (*Su
 	submodulo.Observaciones = append(submodulo.Observaciones, Observacion{
 		ID: r.nuevoID("obs"), Texto: nueva.Texto, Rol: nueva.Rol, Usuario: nueva.Usuario, UsuarioNombre: nueva.UsuarioNombre,
 	})
-	submodulo.EstadoSubmoduloID = nueva.EstadoSubmoduloID
+	if nueva.EstadoSubmoduloID != "" {
+		submodulo.EstadoSubmoduloID = nueva.EstadoSubmoduloID
+		submodulo.Version++
+	}
 	copia := *submodulo
 	copia.Observaciones = append([]Observacion(nil), submodulo.Observaciones...)
 	return &copia, nil
@@ -1392,7 +1396,7 @@ func aprobarSubmodulo(t *testing.T, servicio *Servicio, iniciativaID, clave stri
 	return vista
 }
 
-func TestLaOAPObservaYElSubmoduloQuedaConObservacionesSinCambiarLaVersion(t *testing.T) {
+func TestLaOAPObservaYElSubmoduloQuedaConObservacionesYConOtraVersion(t *testing.T) {
 	servicio, _ := nuevoServicioDePrueba(t)
 	id := crearIniciativaDePrueba(t, servicio).ID
 	llevarARevision(t, servicio, id)
@@ -1400,12 +1404,29 @@ func TestLaOAPObservaYElSubmoduloQuedaConObservacionesSinCambiarLaVersion(t *tes
 
 	vista := publicarObservacion(t, servicio, id, "poblacion", observacion(oap(), "  Revisar el total de juventud.  "))
 
-	if vista.Estado.Codigo != EstadoSubmoduloConObservaciones || vista.Version != antes.Submodulo.Version {
+	if vista.Estado.Codigo != EstadoSubmoduloConObservaciones || vista.Version != antes.Submodulo.Version+1 {
 		t.Fatalf("estado %s, versión %d (antes %d)", vista.Estado.Codigo, vista.Version, antes.Submodulo.Version)
 	}
 	esperada := Observacion{ID: vista.Observaciones[0].ID, Texto: "Revisar el total de juventud.", Rol: RolPlaneacion, Usuario: documentoOAP, UsuarioNombre: personasDePrueba[documentoOAP]}
 	if len(vista.Observaciones) != 1 || vista.Observaciones[0] != esperada {
 		t.Fatalf("observaciones = %+v", vista.Observaciones)
+	}
+}
+
+// Quien aprueba sin haber visto una observación publicada después de abrir el submódulo recibe 409:
+// la aprobación no deja sin efecto la observación.
+func TestUnaAprobacionSobreLaVersionAnteriorALaObservacionResponde409(t *testing.T) {
+	servicio, _ := nuevoServicioDePrueba(t)
+	id := crearIniciativaDePrueba(t, servicio).ID
+	llevarARevision(t, servicio, id)
+	abierto, _ := servicio.ObtenerSubmodulo(id, "poblacion", oap())
+
+	publicarObservacion(t, servicio, id, "poblacion", observacion(oap(), "Revisar el total de juventud."))
+	_, err := servicio.RevisarSubmodulo(id, "poblacion", SolicitudRevisarSubmodulo{Actor: oap(), Version: abierto.Submodulo.Version})
+
+	exigirStatus(t, err, http.StatusConflict)
+	if actual, _ := servicio.ObtenerSubmodulo(id, "poblacion", oap()); actual.Submodulo.Estado.Codigo != EstadoSubmoduloConObservaciones {
+		t.Fatalf("el submódulo debía seguir Con observaciones y está %s", actual.Submodulo.Estado.Codigo)
 	}
 }
 

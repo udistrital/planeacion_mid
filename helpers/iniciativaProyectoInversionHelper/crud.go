@@ -300,7 +300,7 @@ func (c *ClienteCrud) ActualizarSubmodulo(id string, cambios CambiosSubmodulo) (
 	return &actualizada, nil
 }
 
-// AgregarObservacion agrega la observación al historial sin cambiar la versión.
+// AgregarObservacion agrega la observación al historial; si trae estado, lo cambia y sube la versión.
 func (c *ClienteCrud) AgregarObservacion(id string, nueva NuevaObservacion) (*SubmoduloIniciativa, error) {
 	var actualizada SubmoduloIniciativa
 	if err := c.llamar(http.MethodPost, "/submodulo-iniciativa/"+url.PathEscape(id)+"/observaciones", nueva, &actualizada); err != nil {

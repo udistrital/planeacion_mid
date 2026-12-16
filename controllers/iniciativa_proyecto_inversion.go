@@ -338,7 +338,7 @@ func (c *IniciativaProyectoInversionController) SubirDocumento() {
 
 // AgregarObservacion ...
 // @Title AgregarObservacion
-// @Description Publica una observación en el historial del submódulo y lo deja Con observaciones, sin cambiar su versión. Publican el Jefe, con la iniciativa Por aprobar, y la OAP, con la iniciativa En revisión OAP; en los demás estados nadie publica. Con el último veredicto de la OAP la iniciativa cambia de estado sola: va en estado_iniciativa
+// @Description Publica una observación en el historial del submódulo y lo deja Con observaciones; su versión cambia, así que un veredicto dado sobre la versión anterior responde 409. Publican el Jefe, con la iniciativa Por aprobar, y la OAP, con la iniciativa En revisión OAP; en los demás estados nadie publica. Con el último veredicto de la OAP la iniciativa cambia de estado sola: va en estado_iniciativa
 // @Param	id	path	string	true	"Id de la iniciativa"
 // @Param	clave	path	string	true	"Clave del submódulo"
 // @Param	body	body	iniciativaProyectoInversionHelper.SolicitudObservacion	true	"texto"
@@ -372,7 +372,7 @@ func (c *IniciativaProyectoInversionController) AgregarObservacion() {
 // @Success 200 {object} iniciativaProyectoInversionHelper.SubmoduloVista
 // @Failure 401 Falta el token de la sesión o no es válido
 // @Failure 403 El usuario no es de la OAP
-// @Failure 409 La iniciativa no está En revisión OAP, el submódulo no está formulado o está fuera de fechas
+// @Failure 409 La iniciativa no está En revisión OAP, el submódulo no está formulado o cambió desde que se consultó, o está fuera de fechas
 // @router /iniciativas/:id/submodulos/:clave/revision [put]
 func (c *IniciativaProyectoInversionController) RevisarSubmodulo() {
 	defer helpers.ErrorController(c.Controller, "IniciativaProyectoInversionController")

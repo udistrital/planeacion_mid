@@ -17,7 +17,8 @@ const MaximoTextoObservacion = 4000
 //     último, la iniciativa cambia de estado sola (cerrarRevision).
 //
 // En los demás estados nadie publica. Solo se observa un submódulo ya formulado (también uno
-// aprobado, que así deja de estarlo). La versión del submódulo no cambia.
+// aprobado, que así deja de estarlo). La versión del submódulo aumenta: una aprobación hecha sobre
+// la versión anterior, sin ver la observación, responde 409 en lugar de dejarla sin efecto.
 //
 // La observación queda firmada con el rol con el que se publica y con el nombre de quien la
 // publica, que se busca en Terceros; si no se encuentra, se publica sin nombre.
