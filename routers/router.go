@@ -58,6 +58,12 @@ func init() {
 				&controllers.PlanesAccionController{},
 			),
 		),
+
+		beego.NSNamespace("/iniciativa-proyecto-inversion",
+			beego.NSInclude(
+				&controllers.IniciativaProyectoInversionController{},
+			),
+		),
 	)
 	beego.AddNamespace(ns)
 }
