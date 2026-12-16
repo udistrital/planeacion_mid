@@ -80,7 +80,7 @@ func TestFueraDeFechasLaOAPNoRevisa(t *testing.T) {
 	if resumen := resumenDe(t, servicio, iniciativa.ID, oap()); !resumen.FueraDeFechas || resumen.Permisos.AprobarSubmodulos {
 		t.Fatalf("fuera de fechas la OAP no revisa: %+v", resumen)
 	}
-	actual, err := servicio.ObtenerSubmodulo(iniciativa.ID, "nombre")
+	actual, err := servicio.ObtenerSubmodulo(iniciativa.ID, "nombre", oap())
 	if err != nil {
 		t.Fatal(err)
 	}

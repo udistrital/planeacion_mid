@@ -425,7 +425,7 @@ func guardar(t *testing.T, servicio *Servicio, iniciativaID, clave string, datos
 
 func intentarGuardar(t *testing.T, servicio *Servicio, iniciativaID, clave string, datos Datos) (*SubmoduloVista, error) {
 	t.Helper()
-	actual, err := servicio.ObtenerSubmodulo(iniciativaID, clave)
+	actual, err := servicio.ObtenerSubmodulo(iniciativaID, clave, oap())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -936,14 +936,14 @@ func TestObtenerSubmoduloIncluyeLosSubmodulosDeLasQueDepende(t *testing.T) {
 	servicio, _ := nuevoServicioDePrueba(t)
 	iniciativa := crearIniciativaDePrueba(t, servicio)
 
-	cronograma, err := servicio.ObtenerSubmodulo(iniciativa.ID, "cronograma")
+	cronograma, err := servicio.ObtenerSubmodulo(iniciativa.ID, "cronograma", oap())
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, existe := cronograma.Relacionadas["cadena_valor"]; !existe || len(cronograma.Relacionadas) != 1 {
 		t.Fatalf("relacionadas = %v", cronograma.Relacionadas)
 	}
-	participantes, err := servicio.ObtenerSubmodulo(iniciativa.ID, "participantes")
+	participantes, err := servicio.ObtenerSubmodulo(iniciativa.ID, "participantes", oap())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1181,7 +1181,7 @@ func TestSoloElResponsableFormula(t *testing.T) {
 
 	noFormula := func(actor Actor) {
 		t.Helper()
-		actual, err := servicio.ObtenerSubmodulo(id, "nombre")
+		actual, err := servicio.ObtenerSubmodulo(id, "nombre", oap())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -1232,6 +1232,23 @@ func TestElJefeDeOtraUnidadNiActuaNiConsulta(t *testing.T) {
 	exigirStatus(t, err, http.StatusForbidden)
 	_, err = servicio.AgregarObservacion(id, "nombre", observacion(jefe(), "No es de su unidad."))
 	exigirStatus(t, err, http.StatusForbidden)
+}
+
+// Quien no consulta una iniciativa tampoco abre su construcción, sus submódulos ni su reporte.
+func TestQuienNoConsultaLaIniciativaNoAbreSuContenido(t *testing.T) {
+	servicio, _ := nuevoServicioDePrueba(t)
+	id := crearEnDependencia(t, servicio, "dep-2").ID
+
+	_, err := servicio.Definicion(id, jefe())
+	exigirStatus(t, err, http.StatusForbidden)
+	_, err = servicio.ObtenerSubmodulo(id, "nombre", jefe())
+	exigirStatus(t, err, http.StatusForbidden)
+	_, err = servicio.Reporte(id, jefe())
+	exigirStatus(t, err, http.StatusForbidden)
+
+	if _, err := servicio.ObtenerSubmodulo(id, "nombre", formulador()); err != nil {
+		t.Fatalf("la unidad sí abre sus submódulos: %v", err)
+	}
 }
 
 // Con varios roles se suman los carriles: el mismo usuario observa como Jefe cuando la iniciativa
@@ -1364,7 +1381,7 @@ func publicarObservacion(t *testing.T, servicio *Servicio, iniciativaID, clave s
 // aprobarSubmodulo da el veredicto Aprobado como la OAP, con la versión vigente.
 func aprobarSubmodulo(t *testing.T, servicio *Servicio, iniciativaID, clave string) *SubmoduloVista {
 	t.Helper()
-	actual, err := servicio.ObtenerSubmodulo(iniciativaID, clave)
+	actual, err := servicio.ObtenerSubmodulo(iniciativaID, clave, oap())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1379,7 +1396,7 @@ func TestLaOAPObservaYElSubmoduloQuedaConObservacionesSinCambiarLaVersion(t *tes
 	servicio, _ := nuevoServicioDePrueba(t)
 	id := crearIniciativaDePrueba(t, servicio).ID
 	llevarARevision(t, servicio, id)
-	antes, _ := servicio.ObtenerSubmodulo(id, "poblacion")
+	antes, _ := servicio.ObtenerSubmodulo(id, "poblacion", oap())
 
 	vista := publicarObservacion(t, servicio, id, "poblacion", observacion(oap(), "  Revisar el total de juventud.  "))
 

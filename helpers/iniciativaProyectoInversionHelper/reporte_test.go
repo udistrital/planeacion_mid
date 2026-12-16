@@ -370,7 +370,7 @@ func aprobarIniciativa(t *testing.T, servicio *Servicio, iniciativaID string) {
 
 func pedirReporte(t *testing.T, servicio *Servicio, iniciativaID string) *ReporteIniciativa {
 	t.Helper()
-	reporte, err := servicio.Reporte(iniciativaID)
+	reporte, err := servicio.Reporte(iniciativaID, oap())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -422,7 +422,7 @@ func TestSiElReporteFallaAlAprobarseSeGeneraAlPedirlo(t *testing.T) {
 	aprobarIniciativa(t, servicio, id)
 	exigirIgual(t, "enlace en el plan", repo.planes[id].DocumentoID, "")
 
-	_, err := servicio.Reporte(id)
+	_, err := servicio.Reporte(id, oap())
 	exigirStatus(t, err, http.StatusBadGateway)
 	exigirIgual(t, "mensaje", ComoErrorNegocio(err).Mensaje, mensajeReporte)
 
@@ -436,7 +436,7 @@ func TestSiElReporteFallaAlAprobarseSeGeneraAlPedirlo(t *testing.T) {
 func TestElReporteEsDeIniciativasAprobadas(t *testing.T) {
 	servicio, _, _, _ := conReporteDePrueba(t)
 	id := crearIniciativaDePrueba(t, servicio).ID
-	_, err := servicio.Reporte(id)
+	_, err := servicio.Reporte(id, oap())
 	exigirStatus(t, err, http.StatusConflict)
 }
 
@@ -446,7 +446,7 @@ func TestSinPlantillasMidLaIniciativaSeApruebaIgual(t *testing.T) {
 	id := crearIniciativaDePrueba(t, servicio).ID
 	aprobarIniciativa(t, servicio, id)
 	exigirIgual(t, "enlace en el plan", repo.planes[id].DocumentoID, "")
-	_, err := servicio.Reporte(id)
+	_, err := servicio.Reporte(id, oap())
 	exigirStatus(t, err, http.StatusInternalServerError)
 }
 

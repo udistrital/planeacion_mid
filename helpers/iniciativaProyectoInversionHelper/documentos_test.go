@@ -63,7 +63,7 @@ const bytesMinimos = 748
 // su versión) hasta que se guarda.
 func TestSubirDocumentoRespondeLaReferenciaSinCambiarElSubmodulo(t *testing.T) {
 	servicio, _, gestor, iniciativaID := servicioConAnexos(t)
-	antes, err := servicio.ObtenerSubmodulo(iniciativaID, "anexos")
+	antes, err := servicio.ObtenerSubmodulo(iniciativaID, "anexos", oap())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -86,7 +86,7 @@ func TestSubirDocumentoRespondeLaReferenciaSinCambiarElSubmodulo(t *testing.T) {
 		gestor.subidos[0].Descripcion != "archivo de la iniciativa "+iniciativaID {
 		t.Fatalf("subidos al gestor = %+v", gestor.subidos)
 	}
-	despues, err := servicio.ObtenerSubmodulo(iniciativaID, "anexos")
+	despues, err := servicio.ObtenerSubmodulo(iniciativaID, "anexos", oap())
 	if err != nil {
 		t.Fatal(err)
 	}

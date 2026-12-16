@@ -7,9 +7,10 @@ import (
 )
 
 // ObtenerSubmodulo devuelve el submódulo, sus errores vigentes y los datos de los
-// submódulos de los que depende (para armar espejos y referencias).
-func (s *Servicio) ObtenerSubmodulo(iniciativaID, clave string) (*SubmoduloConRelacionadas, error) {
-	ctx, err := s.cargarIniciativa(iniciativaID)
+// submódulos de los que depende (para armar espejos y referencias), a quien puede consultar la
+// iniciativa (403 si no).
+func (s *Servicio) ObtenerSubmodulo(iniciativaID, clave string, actor Actor) (*SubmoduloConRelacionadas, error) {
+	ctx, _, err := s.iniciativaParaConsultar(iniciativaID, actor)
 	if err != nil {
 		return nil, err
 	}

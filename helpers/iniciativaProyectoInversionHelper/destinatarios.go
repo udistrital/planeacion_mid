@@ -60,15 +60,8 @@ type FuentePersonas interface {
 // Destinatarios devuelve quiénes reciben la notificación de que la iniciativa llegó a su estado
 // actual. La pide quien hizo el cambio, así que exige poder consultar la iniciativa (403 si no).
 func (s *Servicio) Destinatarios(iniciativaID string, actor Actor) (*Destinatarios, error) {
-	q, err := s.solicitante(actor)
+	ctx, _, err := s.iniciativaParaConsultar(iniciativaID, actor)
 	if err != nil {
-		return nil, err
-	}
-	ctx, err := s.cargarIniciativa(iniciativaID)
-	if err != nil {
-		return nil, err
-	}
-	if err := exigirConsulta(q, ctx.plan); err != nil {
 		return nil, err
 	}
 	switch ctx.estado.Codigo {

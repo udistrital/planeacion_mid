@@ -65,8 +65,17 @@ type FuenteUnidadesUsuario interface {
 }
 
 // UnidadesDe devuelve las unidades del usuario con su nombre, entre las que elige la de una
-// iniciativa nueva. Lista vacía si no tiene ninguna.
-func (s *Servicio) UnidadesDe(documento string) ([]Unidad, error) {
+// iniciativa nueva. Lista vacía si no tiene ninguna. Cada usuario consulta solo las suyas: si el
+// documento no es el del actor, responde 403.
+func (s *Servicio) UnidadesDe(documento string, actor Actor) ([]Unidad, error) {
+	q, err := s.solicitante(actor)
+	if err != nil {
+		return nil, err
+	}
+	if documento = strings.TrimSpace(documento); documento != q.Usuario {
+		return nil, errorProhibido("Solo puede consultar sus propias unidades.").
+			conDetalle("el usuario %s pidió las unidades de %q", q.Usuario, documento)
+	}
 	if s.unidadesConNombre == nil {
 		return nil, errorConfiguracion("el servicio de iniciativas no tiene fuente de unidades de usuario")
 	}

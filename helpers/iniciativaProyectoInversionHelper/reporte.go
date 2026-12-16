@@ -39,9 +39,10 @@ type RenderizadorPlantillas interface {
 }
 
 // Reporte devuelve el reporte de la iniciativa aprobada. Si al aprobarla no se generó (falló
-// plantillas_mid o el gestor documental), lo genera ahora. Antes de Aprobado responde 409.
-func (s *Servicio) Reporte(iniciativaID string) (*ReporteIniciativa, error) {
-	ctx, err := s.cargarIniciativa(iniciativaID)
+// plantillas_mid o el gestor documental), lo genera ahora. Antes de Aprobado responde 409, y a quien
+// no puede consultar la iniciativa, 403.
+func (s *Servicio) Reporte(iniciativaID string, actor Actor) (*ReporteIniciativa, error) {
+	ctx, _, err := s.iniciativaParaConsultar(iniciativaID, actor)
 	if err != nil {
 		return nil, err
 	}

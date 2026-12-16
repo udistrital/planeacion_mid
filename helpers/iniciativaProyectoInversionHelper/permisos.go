@@ -198,6 +198,22 @@ func exigirConsulta(q *solicitante, plan *Plan) error {
 	return nil
 }
 
+// iniciativaParaConsultar carga la iniciativa si el usuario puede abrirla (exigirConsulta).
+func (s *Servicio) iniciativaParaConsultar(iniciativaID string, actor Actor) (*contextoIniciativa, *solicitante, error) {
+	q, err := s.solicitante(actor)
+	if err != nil {
+		return nil, nil, err
+	}
+	ctx, err := s.cargarIniciativa(iniciativaID)
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := exigirConsulta(q, ctx.plan); err != nil {
+		return nil, nil, err
+	}
+	return ctx, q, nil
+}
+
 // autorizar exige que el usuario actúe en el carril sobre la iniciativa y que hoy la unidad de la
 // iniciativa esté dentro de sus fechas de formulación. Devuelve el rol con el que actúa.
 func (s *Servicio) autorizar(q *solicitante, ctx *contextoIniciativa, carril *Carril) (string, error) {

@@ -152,3 +152,12 @@ func TestUnaFallaDelServidorDeAutenticacionNoCierraLaSesion(t *testing.T) {
 
 	exigirStatus(t, err, http.StatusBadGateway)
 }
+
+// Cada usuario consulta solo sus propias unidades.
+func TestCadaUsuarioConsultaSoloSusUnidades(t *testing.T) {
+	servicio, _ := nuevoServicioDePrueba(t)
+
+	_, err := servicio.UnidadesDe(documentoJefe, formulador())
+
+	exigirStatus(t, err, http.StatusForbidden)
+}

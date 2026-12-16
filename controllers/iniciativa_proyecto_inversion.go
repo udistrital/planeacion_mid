@@ -66,18 +66,20 @@ func (c *IniciativaProyectoInversionController) URLMapping() {
 
 // ObtenerUnidades ...
 // @Title ObtenerUnidades
-// @Description Unidades (dependencias de Oikos) del usuario según sus vinculaciones activas en Terceros, con los mismos cargos que Formulación. Lista vacía si no tiene ninguna
-// @Param	documento	path	string	true	"Documento del usuario"
+// @Description Unidades (dependencias de Oikos) del usuario según sus vinculaciones activas en Terceros, con los mismos cargos que Formulación. Lista vacía si no tiene ninguna. Cada usuario consulta solo las suyas
+// @Param	documento	path	string	true	"Documento del usuario de la sesión"
 // @Success 200 {object} []iniciativaProyectoInversionHelper.Unidad
 // @Failure 401 Falta el token de la sesión o no es válido
+// @Failure 403 El documento no es el del usuario de la sesión
 // @Failure 502 Error consultando Terceros u Oikos
 // @router /unidades/:documento [get]
 func (c *IniciativaProyectoInversionController) ObtenerUnidades() {
 	defer helpers.ErrorController(c.Controller, "IniciativaProyectoInversionController")
-	if _, ok := c.actor(); !ok {
+	actor, ok := c.actor()
+	if !ok {
 		return
 	}
-	unidades, err := servicioIniciativas().UnidadesDe(c.Ctx.Input.Param(":documento"))
+	unidades, err := servicioIniciativas().UnidadesDe(c.Ctx.Input.Param(":documento"), actor)
 	c.responder(http.StatusOK, unidades, err)
 }
 
@@ -223,16 +225,18 @@ func (c *IniciativaProyectoInversionController) ObtenerDestinatarios() {
 // @Param	id	path	string	true	"Id de la iniciativa"
 // @Success 200 {object} iniciativaProyectoInversionHelper.ReporteIniciativa
 // @Failure 401 Falta el token de la sesión o no es válido
+// @Failure 403 La iniciativa es de una unidad que el usuario no consulta
 // @Failure 404 No existe
 // @Failure 409 La iniciativa no está aprobada
 // @Failure 502 Error en plantillas_mid o en el gestor documental
 // @router /iniciativas/:id/reporte [get]
 func (c *IniciativaProyectoInversionController) ObtenerReporte() {
 	defer helpers.ErrorController(c.Controller, "IniciativaProyectoInversionController")
-	if _, ok := c.actor(); !ok {
+	actor, ok := c.actor()
+	if !ok {
 		return
 	}
-	reporte, err := servicioIniciativas().Reporte(c.Ctx.Input.Param(":id"))
+	reporte, err := servicioIniciativas().Reporte(c.Ctx.Input.Param(":id"), actor)
 	c.responder(http.StatusOK, reporte, err)
 }
 
@@ -242,13 +246,16 @@ func (c *IniciativaProyectoInversionController) ObtenerReporte() {
 // @Param	id	path	string	true	"Id de la iniciativa"
 // @Success 200 {object} iniciativaProyectoInversionHelper.Definicion
 // @Failure 401 Falta el token de la sesión o no es válido
+// @Failure 403 La iniciativa es de una unidad que el usuario no consulta
+// @Failure 404 No existe
 // @router /iniciativas/:id/definicion [get]
 func (c *IniciativaProyectoInversionController) ObtenerDefinicion() {
 	defer helpers.ErrorController(c.Controller, "IniciativaProyectoInversionController")
-	if _, ok := c.actor(); !ok {
+	actor, ok := c.actor()
+	if !ok {
 		return
 	}
-	definicion, err := servicioIniciativas().Definicion(c.Ctx.Input.Param(":id"))
+	definicion, err := servicioIniciativas().Definicion(c.Ctx.Input.Param(":id"), actor)
 	c.responder(http.StatusOK, definicion, err)
 }
 
@@ -259,13 +266,16 @@ func (c *IniciativaProyectoInversionController) ObtenerDefinicion() {
 // @Param	clave	path	string	true	"Clave del submódulo (p. ej. problematica)"
 // @Success 200 {object} iniciativaProyectoInversionHelper.SubmoduloConRelacionadas
 // @Failure 401 Falta el token de la sesión o no es válido
+// @Failure 403 La iniciativa es de una unidad que el usuario no consulta
+// @Failure 404 No existe la iniciativa o el submódulo
 // @router /iniciativas/:id/submodulos/:clave [get]
 func (c *IniciativaProyectoInversionController) ObtenerSubmodulo() {
 	defer helpers.ErrorController(c.Controller, "IniciativaProyectoInversionController")
-	if _, ok := c.actor(); !ok {
+	actor, ok := c.actor()
+	if !ok {
 		return
 	}
-	submodulo, err := servicioIniciativas().ObtenerSubmodulo(c.Ctx.Input.Param(":id"), c.Ctx.Input.Param(":clave"))
+	submodulo, err := servicioIniciativas().ObtenerSubmodulo(c.Ctx.Input.Param(":id"), c.Ctx.Input.Param(":clave"), actor)
 	c.responder(http.StatusOK, submodulo, err)
 }
 

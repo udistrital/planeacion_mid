@@ -4,15 +4,8 @@ package iniciativaProyectoInversionHelper
 // el usuario puede hacer con ella y con cada submódulo. Quien no es de la OAP solo consulta las
 // iniciativas de sus unidades (403 si no).
 func (s *Servicio) Resumen(iniciativaID string, actor Actor) (*ResumenIniciativa, error) {
-	q, err := s.solicitante(actor)
+	ctx, q, err := s.iniciativaParaConsultar(iniciativaID, actor)
 	if err != nil {
-		return nil, err
-	}
-	ctx, err := s.cargarIniciativa(iniciativaID)
-	if err != nil {
-		return nil, err
-	}
-	if err := exigirConsulta(q, ctx.plan); err != nil {
 		return nil, err
 	}
 	codigos, err := ctx.codigosEstadoSubmodulos(s.sistema)
@@ -80,9 +73,10 @@ func dependientesPorSubmodulo(definicion *Definicion) map[string][]string {
 	return dependientes
 }
 
-// Definicion devuelve la construcción de la plantilla de la iniciativa.
-func (s *Servicio) Definicion(iniciativaID string) (*Definicion, error) {
-	ctx, err := s.cargarIniciativa(iniciativaID)
+// Definicion devuelve la construcción de la plantilla de la iniciativa, a quien puede consultarla
+// (403 si no).
+func (s *Servicio) Definicion(iniciativaID string, actor Actor) (*Definicion, error) {
+	ctx, _, err := s.iniciativaParaConsultar(iniciativaID, actor)
 	if err != nil {
 		return nil, err
 	}
