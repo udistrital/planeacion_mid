@@ -318,7 +318,7 @@ func (c *IniciativaProyectoInversionController) RevisarSubmodulo() {
 // @Success 200 {object} iniciativaProyectoInversionHelper.ResumenIniciativa
 // @Failure 400 La acción no existe o falta el motivo del rechazo
 // @Failure 403 El usuario no actúa en el carril de la acción
-// @Failure 409 La acción no se permite en el estado actual o está fuera de fechas
+// @Failure 409 La acción no se permite en el estado actual, otra solicitud cambió el estado de la iniciativa o está fuera de fechas
 // @router /iniciativas/:id/acciones/:accion [put]
 func (c *IniciativaProyectoInversionController) EjecutarAccion() {
 	defer helpers.ErrorController(c.Controller, "IniciativaProyectoInversionController")

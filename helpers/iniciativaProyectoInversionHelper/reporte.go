@@ -116,9 +116,7 @@ func (s *Servicio) generarReporte(ctx *contextoIniciativa) (*ReporteIniciativa, 
 	if err != nil {
 		return nil, errorGeneracion("subir el PDF al gestor documental", err)
 	}
-	plan := *ctx.plan
-	plan.DocumentoID = archivo.Enlace
-	if err := s.repo.ActualizarPlan(plan); err != nil {
+	if err := s.repo.ModificarPlan(ctx.plan.ID, CambiosPlan{DocumentoID: archivo.Enlace}); err != nil {
 		return nil, errorGeneracion(fmt.Sprintf("guardar el enlace %s en el plan", archivo.Enlace), err)
 	}
 	ctx.plan.DocumentoID = archivo.Enlace

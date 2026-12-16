@@ -51,10 +51,10 @@ func (s *Servicio) RevisarSubmodulo(iniciativaID, clave string, solicitud Solici
 
 // cerrarRevision aplica el cambio automático de una iniciativa En revisión OAP tras un veredicto
 // (EstadoTrasRevision) y devuelve el estado al que pasó, o nil si no cambió. Relee la iniciativa
-// para ver los veredictos de todos los revisores: si dos dan a la vez los dos últimos, el segundo
-// la encuentra ya fuera de En revisión OAP y no hace nada. Si falla, el veredicto ya quedó: solo
-// se avisa en el log, y el cambio se aplica con el siguiente veredicto. Si queda Aprobado, genera
-// su reporte (ver reporte.go).
+// para ver los veredictos de todos los revisores, y el cambio de estado es condicional: si otra
+// solicitud ya la sacó de En revisión OAP (el otro de los dos últimos veredictos o un rechazo), no
+// hace nada. Si falla, el veredicto ya quedó: solo se avisa en el log, y el cambio se aplica con el
+// siguiente veredicto. Si queda Aprobado, genera su reporte (ver reporte.go).
 func (s *Servicio) cerrarRevision(iniciativaID string) *Estado {
 	ctx, err := s.cargarIniciativa(iniciativaID)
 	if err != nil {
@@ -73,9 +73,11 @@ func (s *Servicio) cerrarRevision(iniciativaID string) *Estado {
 	if destino == "" {
 		return nil
 	}
-	estado, err := s.cambiarEstado(ctx, destino)
+	estado, err := s.cambiarEstado(ctx, destino, "")
 	if err != nil {
-		logs.Warn("iniciativaProyectoInversion: no se pudo cerrar la revisión de la iniciativa %s: %v", iniciativaID, err)
+		if !esConflicto(err) {
+			logs.Warn("iniciativaProyectoInversion: no se pudo cerrar la revisión de la iniciativa %s: %v", iniciativaID, err)
+		}
 		return nil
 	}
 	if destino == EstadoIniciativaAprobada {

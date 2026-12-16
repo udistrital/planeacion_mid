@@ -40,10 +40,11 @@ func (s *Servicio) EjecutarAccion(iniciativaID, accion string, solicitud Solicit
 			return nil, err
 		}
 	}
+	motivoRechazo := ""
 	if accion == AccionRechazar {
-		ctx.plan.MotivoRechazo = strings.TrimSpace(solicitud.Motivo)
+		motivoRechazo = strings.TrimSpace(solicitud.Motivo)
 	}
-	if _, err := s.cambiarEstado(ctx, destino); err != nil {
+	if _, err := s.cambiarEstado(ctx, destino, motivoRechazo); err != nil {
 		return nil, err
 	}
 	return s.Resumen(iniciativaID, q.Actor)
@@ -64,18 +65,27 @@ func motivoValido(accion, motivo string) error {
 	return nil
 }
 
-// cambiarEstado deja la iniciativa en el estado con ese código y devuelve el registro del estado.
-func (s *Servicio) cambiarEstado(ctx *contextoIniciativa, codigo string) (Estado, error) {
+// cambiarEstado deja la iniciativa en el estado con ese código y devuelve el registro del estado;
+// motivoRechazo, si no está vacío, queda como motivo del rechazo. El cambio es condicional: si otra
+// solicitud cambió el estado desde que se cargó la iniciativa, responde 409 sin cambiar nada, así
+// que de dos decisiones simultáneas solo queda la primera.
+func (s *Servicio) cambiarEstado(ctx *contextoIniciativa, codigo, motivoRechazo string) (Estado, error) {
 	estado, err := s.sistema.EstadoIniciativa(codigo)
 	if err != nil {
 		return Estado{}, err
 	}
-	plan := *ctx.plan
-	plan.EstadoPlanID = estado.ID
-	if err := s.repo.ActualizarPlan(plan); err != nil {
+	cambios := CambiosPlan{EstadoPlanIDActual: ctx.plan.EstadoPlanID, EstadoPlanID: estado.ID, MotivoRechazo: motivoRechazo}
+	if err := s.repo.ModificarPlan(ctx.plan.ID, cambios); err != nil {
+		if esConflicto(err) {
+			return Estado{}, errorConflicto("La iniciativa cambió de estado mientras trabajaba en ella. Recargue la página para ver su estado actual.").
+				conDetalle("la iniciativa %s ya no estaba «%s» al pasarla a %s", ctx.plan.ID, ctx.estado.Nombre, codigo)
+		}
 		return Estado{}, err
 	}
 	ctx.plan.EstadoPlanID = estado.ID
+	if motivoRechazo != "" {
+		ctx.plan.MotivoRechazo = motivoRechazo
+	}
 	ctx.estado = estado
 	return estado, nil
 }

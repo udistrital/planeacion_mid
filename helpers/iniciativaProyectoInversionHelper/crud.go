@@ -18,8 +18,19 @@ type RepositorioPlanes interface {
 	ObtenerPlan(id string) (*Plan, error)
 	BuscarPlanes(filtros map[string]string) ([]Plan, error)
 	CrearPlan(plan Plan) (*Plan, error)
-	ActualizarPlan(plan Plan) error
+	// ModificarPlan cambia solo los campos de cambios; con EstadoPlanIDActual, solo si el plan
+	// sigue en ese estado (si no, responde 409 sin cambiar nada).
+	ModificarPlan(id string, cambios CambiosPlan) error
 	DesactivarPlan(id string) error
+}
+
+// CambiosPlan es el cuerpo de PATCH /plan/:id: los campos vacíos no se envían ni cambian.
+type CambiosPlan struct {
+	EstadoPlanIDActual string `json:"estado_plan_id_actual,omitempty"`
+	EstadoPlanID       string `json:"estado_plan_id,omitempty"`
+	MotivoRechazo      string `json:"motivo_rechazo,omitempty"`
+	Nombre             string `json:"nombre,omitempty"`
+	DocumentoID        string `json:"documento_id,omitempty"`
 }
 
 // RepositorioArbol lee la estructura de una plantilla.
@@ -214,9 +225,9 @@ func (c *ClienteCrud) CrearPlan(plan Plan) (*Plan, error) {
 	return &creado, nil
 }
 
-// ActualizarPlan reenvía el plan completo.
-func (c *ClienteCrud) ActualizarPlan(plan Plan) error {
-	return c.llamar(http.MethodPut, "/plan/"+url.PathEscape(plan.ID), plan, nil)
+// ModificarPlan envía solo los campos que cambian (PATCH), en una operación atómica del crud.
+func (c *ClienteCrud) ModificarPlan(id string, cambios CambiosPlan) error {
+	return c.llamar(http.MethodPatch, "/plan/"+url.PathEscape(id), cambios, nil)
 }
 
 // DesactivarPlan hace el borrado lógico (activo: false).

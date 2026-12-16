@@ -83,6 +83,12 @@ func errorConfiguracion(formato string, args ...interface{}) *ErrorNegocio {
 	return nuevoError(http.StatusInternalServerError, "%s", mensajeConfiguracion).conDetalle(formato, args...)
 }
 
+// esConflicto indica si err es un 409: otra solicitud cambió el dato desde que se leyó.
+func esConflicto(err error) bool {
+	var negocio *ErrorNegocio
+	return errors.As(err, &negocio) && negocio.Status == http.StatusConflict
+}
+
 // ComoErrorNegocio extrae el ErrorNegocio de err; si no lo es, devuelve un 500
 // con un mensaje general y err como detalle.
 func ComoErrorNegocio(err error) *ErrorNegocio {

@@ -22,6 +22,9 @@ type repoMemoria struct {
 	fallarSubmodulos  bool
 	fallarListado     bool
 	fallarPeriodos    bool
+	// otraSolicitud, si está, corre una vez justo antes del próximo ModificarPlan: imita una
+	// solicitud simultánea que cambia el plan entre la lectura y la escritura.
+	otraSolicitud func()
 }
 
 // tipoSeguimientoDePrueba es el id del tipo de seguimiento FIPI_SP en repoMemoria.
@@ -94,8 +97,32 @@ func (r *repoMemoria) CrearPlan(plan Plan) (*Plan, error) {
 	return &copia, nil
 }
 
-func (r *repoMemoria) ActualizarPlan(plan Plan) error {
-	r.planes[plan.ID] = &plan
+// ModificarPlan imita PATCH /plan/:id: cambia solo los campos enviados y, con EstadoPlanIDActual,
+// responde 409 si el plan ya no está en ese estado.
+func (r *repoMemoria) ModificarPlan(id string, cambios CambiosPlan) error {
+	if otra := r.otraSolicitud; otra != nil {
+		r.otraSolicitud = nil
+		otra()
+	}
+	plan, existe := r.planes[id]
+	if !existe {
+		return errorNoEncontrado("No existe el plan %s.", id)
+	}
+	if cambios.EstadoPlanIDActual != "" && plan.EstadoPlanID != cambios.EstadoPlanIDActual {
+		return errorConflicto("El estado del plan cambió desde que se consultó.")
+	}
+	if cambios.EstadoPlanID != "" {
+		plan.EstadoPlanID = cambios.EstadoPlanID
+	}
+	if cambios.MotivoRechazo != "" {
+		plan.MotivoRechazo = cambios.MotivoRechazo
+	}
+	if cambios.Nombre != "" {
+		plan.Nombre = cambios.Nombre
+	}
+	if cambios.DocumentoID != "" {
+		plan.DocumentoID = cambios.DocumentoID
+	}
 	return nil
 }
 
@@ -1063,6 +1090,45 @@ func TestRechazoYRetraccion(t *testing.T) {
 	}
 	if acciones := accionesDe(resumenDe(t, servicio, id, formulador()).Permisos); strings.Join(acciones, ",") != AccionEnviar {
 		t.Fatalf("tras la retracción el formulador la reenvía: %v", acciones)
+	}
+}
+
+// De dos decisiones simultáneas sobre una iniciativa queda la primera: si otra solicitud cambió el
+// estado entre la lectura y el cambio, la acción responde 409 y no pisa ese estado.
+func TestUnaAccionSobreUnEstadoQueOtraSolicitudCambioResponde409(t *testing.T) {
+	servicio, repo := nuevoServicioDePrueba(t)
+	id := crearIniciativaDePrueba(t, servicio).ID
+	llevarARevision(t, servicio, id)
+	repo.otraSolicitud = func() { repo.planes[id].EstadoPlanID = "ep-apr" }
+
+	_, err := servicio.EjecutarAccion(id, AccionRechazar, SolicitudAccion{Actor: oap(), Motivo: "Motivo de prueba."})
+
+	exigirStatus(t, err, http.StatusConflict)
+	if plan := repo.planes[id]; plan.EstadoPlanID != "ep-apr" || plan.MotivoRechazo != "" {
+		t.Fatalf("debía quedar Aprobado y sin motivo: %s %q", plan.EstadoPlanID, plan.MotivoRechazo)
+	}
+}
+
+// Si otra solicitud sacó la iniciativa de En revisión OAP antes del cambio automático, el
+// veredicto queda y la iniciativa sigue en el estado que le dio esa solicitud.
+func TestElCambioAutomaticoNoPisaUnEstadoQueOtraSolicitudCambio(t *testing.T) {
+	servicio, repo := nuevoServicioDePrueba(t)
+	id := crearIniciativaDePrueba(t, servicio).ID
+	llevarARevision(t, servicio, id)
+	for _, submodulo := range definicionDePrueba(t).Submodulos() {
+		if submodulo.Clave() != "nombre" {
+			aprobarSubmodulo(t, servicio, id, submodulo.Clave())
+		}
+	}
+	repo.otraSolicitud = func() { repo.planes[id].EstadoPlanID = "ep-rch" }
+
+	vista := aprobarSubmodulo(t, servicio, id, "nombre")
+
+	if vista.Estado.Codigo != EstadoSubmoduloAprobado || vista.EstadoIniciativa != nil {
+		t.Fatalf("el veredicto queda y la iniciativa no cambia: %s %+v", vista.Estado.Codigo, vista.EstadoIniciativa)
+	}
+	if estado := repo.planes[id].EstadoPlanID; estado != "ep-rch" {
+		t.Fatalf("debía seguir Rechazada y está %s", estado)
 	}
 }
 

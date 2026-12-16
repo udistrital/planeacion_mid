@@ -39,7 +39,7 @@ func (a *arbolDePrueba) ObtenerPlan(id string) (*Plan, error) {
 }
 func (a *arbolDePrueba) BuscarPlanes(map[string]string) ([]Plan, error) { return nil, nil }
 func (a *arbolDePrueba) CrearPlan(Plan) (*Plan, error)                  { return nil, nil }
-func (a *arbolDePrueba) ActualizarPlan(Plan) error                      { return nil }
+func (a *arbolDePrueba) ModificarPlan(string, CambiosPlan) error        { return nil }
 func (a *arbolDePrueba) DesactivarPlan(string) error                    { return nil }
 
 func (a *arbolDePrueba) HijosDe(id string) ([]Subgrupo, error) {

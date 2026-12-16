@@ -168,20 +168,21 @@ func (s *Servicio) revalidarDependientes(ctx *contextoIniciativa, cambiada strin
 }
 
 // actualizarEstadoIniciativa pasa la iniciativa de Sin formular a En formulación cuando un
-// submódulo se guarda con información. Si falla, el guardado del submódulo ya quedó: solo se avisa
-// en el log, y se vuelve a intentar en el siguiente guardado. cambiarEstado deja al día el plan
-// del contexto: actualizarNombrePlan parte de él y no debe devolver el estado.
+// submódulo se guarda con información. Si otra solicitud ya cambió el estado (p. ej. otro guardado
+// simultáneo), no hace nada. Si falla, el guardado del submódulo ya quedó: solo se avisa en el log,
+// y se vuelve a intentar en el siguiente guardado.
 func (s *Servicio) actualizarEstadoIniciativa(ctx *contextoIniciativa, conInformacion bool) {
 	destino := EstadoIniciativaTrasGuardar(ctx.estado.Codigo, conInformacion)
 	if destino == "" {
 		return
 	}
-	if _, err := s.cambiarEstado(ctx, destino); err != nil {
+	if _, err := s.cambiarEstado(ctx, destino, ""); err != nil && !esConflicto(err) {
 		logs.Warn("iniciativaProyectoInversion: no se pudo pasar la iniciativa %s a %s: %v", ctx.plan.ID, destino, err)
 	}
 }
 
-// actualizarNombrePlan copia al plan el valor del campo marcado con nombre_plan.
+// actualizarNombrePlan copia al plan el valor del campo marcado con nombre_plan. Cambia solo el
+// nombre, sin reenviar el plan completo.
 func (s *Servicio) actualizarNombrePlan(ctx *contextoIniciativa, submodulo *Nodo, datos Datos) {
 	for _, hijo := range submodulo.Hijos {
 		if !hijo.Dato.NombrePlan {
@@ -191,11 +192,11 @@ func (s *Servicio) actualizarNombrePlan(ctx *contextoIniciativa, submodulo *Nodo
 		if nombre == "" || nombre == ctx.plan.Nombre {
 			return
 		}
-		plan := *ctx.plan
-		plan.Nombre = nombre
-		if err := s.repo.ActualizarPlan(plan); err != nil {
-			logs.Warn("iniciativaProyectoInversion: no se pudo actualizar el nombre del plan %s: %v", plan.ID, err)
+		if err := s.repo.ModificarPlan(ctx.plan.ID, CambiosPlan{Nombre: nombre}); err != nil {
+			logs.Warn("iniciativaProyectoInversion: no se pudo actualizar el nombre del plan %s: %v", ctx.plan.ID, err)
+			return
 		}
+		ctx.plan.Nombre = nombre
 		return
 	}
 }
