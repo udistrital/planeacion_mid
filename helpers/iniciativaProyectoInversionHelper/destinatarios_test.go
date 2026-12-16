@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -30,15 +31,15 @@ func (p *personasFalsas) DependenciasPlaneacion() ([]string, error) {
 	return p.planeacion, nil
 }
 
-// rolesFalsos imita a autenticacion_mid y cuenta las consultas. Un correo que no está responde con
-// error, como si autenticacion_mid fallara.
+// rolesFalsos imita a autenticacion_mid y cuenta las consultas, que llegan desde varias gorrutinas
+// (conRolEn). Un correo que no está responde con error, como si autenticacion_mid fallara.
 type rolesFalsos struct {
 	usuarios  map[string]UsuarioSistema
-	consultas int
+	consultas atomic.Int32
 }
 
 func (r *rolesFalsos) UsuarioDe(correo string) (UsuarioSistema, error) {
-	r.consultas++
+	r.consultas.Add(1)
 	usuario, existe := r.usuarios[correo]
 	if !existe {
 		return UsuarioSistema{}, errorServicio("autenticacion_mid no respondió")
@@ -157,13 +158,13 @@ func TestCacheRolesGuardaSoloLoQueResponde(t *testing.T) {
 			t.Fatalf("usuario = %+v, err = %v", usuario, err)
 		}
 	}
-	if fuente.consultas != 3 {
-		t.Fatalf("consultas = %d; se esperaban 3 (la falla dos veces, el Jefe una)", fuente.consultas)
+	if consultas := fuente.consultas.Load(); consultas != 3 {
+		t.Fatalf("consultas = %d; se esperaban 3 (la falla dos veces, el Jefe una)", consultas)
 	}
 	ahora = ahora.Add(2 * time.Minute)
 	cache.UsuarioDe("jefe@udistrital.edu.co")
-	if fuente.consultas != 4 {
-		t.Fatalf("consultas = %d; se esperaba otra al vencer", fuente.consultas)
+	if consultas := fuente.consultas.Load(); consultas != 4 {
+		t.Fatalf("consultas = %d; se esperaba otra al vencer", consultas)
 	}
 }
 
