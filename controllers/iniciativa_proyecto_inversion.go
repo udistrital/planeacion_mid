@@ -33,11 +33,11 @@ func servicioIniciativas() *iniciativaProyectoInversionHelper.Servicio {
 			Oikos:            beego.AppConfig.String("OikosService"),
 			Parametros:       beego.AppConfig.String("ParametrosService"),
 			GestorDocumental: beego.AppConfig.String("GestorDocumental"),
-			Documentos:       beego.AppConfig.String("DocumentosService"),
-			Autenticacion:    beego.AppConfig.String("AutenticacionService"),
-			InfoUsuario:      beego.AppConfig.String("InfoUsuarioService"),
+			Documentos:       beego.AppConfig.String("DocumentosCrudService"),
+			Autenticacion:    beego.AppConfig.String("AutenticacionMidService"),
+			InfoUsuario:      beego.AppConfig.String("AutenticacionUserinfoUrl"),
 			PlantillasMid:    beego.AppConfig.String("PlantillasMidService"),
-			PlantillaReporte: beego.AppConfig.String("PlantillaReporteIniciativa"),
+			PlantillaReporte: beego.AppConfig.String("PlantillaReporteIniciativaId"),
 		})
 	})
 	return servicioIniciativa

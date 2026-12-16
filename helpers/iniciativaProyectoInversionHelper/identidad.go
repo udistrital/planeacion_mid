@@ -47,11 +47,11 @@ func NuevoClienteInfoUsuario(url string) *ClienteInfoUsuario {
 // DuenoDe valida el token en userinfo. Si el servidor lo rechaza, responde 401.
 func (c *ClienteInfoUsuario) DuenoDe(token string) (DuenoToken, error) {
 	if c.url == "" {
-		return DuenoToken{}, errorConfiguracion("falta InfoUsuarioService (INFO_USUARIO_SERVICE) en conf/app.conf")
+		return DuenoToken{}, errorConfiguracion("falta AutenticacionUserinfoUrl (AUTENTICACION_USERINFO_URL) en conf/app.conf")
 	}
 	solicitud, err := http.NewRequest(http.MethodGet, c.url, nil)
 	if err != nil {
-		return DuenoToken{}, errorConfiguracion("InfoUsuarioService no es una URL válida: %v", err)
+		return DuenoToken{}, errorConfiguracion("AutenticacionUserinfoUrl no es una URL válida: %v", err)
 	}
 	solicitud.Header.Set("Accept", "application/json")
 	solicitud.Header.Set("Authorization", "Bearer "+token)

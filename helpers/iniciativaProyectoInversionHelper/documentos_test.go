@@ -333,7 +333,7 @@ func TestClienteGestorDocumental(t *testing.T) {
 }
 
 // Sin el tipo de documento en documentos_crud no se sube nada y el log dice qué falta; cuando
-// aparece, la carga siguiente lo encuentra. Sin DocumentosService no se consulta nada.
+// aparece, la carga siguiente lo encuentra. Sin DocumentosCrudService no se consulta nada.
 func TestClienteGestorDocumentalSinElTipoDeDocumento(t *testing.T) {
 	idTipo, consultasTipo, subidas := 0, 0, 0
 	servidor := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -358,8 +358,8 @@ func TestClienteGestorDocumentalSinElTipoDeDocumento(t *testing.T) {
 	}
 
 	_, err = NuevoClienteGestorDocumental(servidor.URL, "").Subir(documento)
-	if negocio := ComoErrorNegocio(err); negocio.Status != http.StatusInternalServerError || !strings.Contains(negocio.Detalle, "DOCUMENTOS_SERVICE") || consultasTipo != 2 {
-		t.Fatalf("sin DocumentosService: error = %+v, consultas = %d", negocio, consultasTipo)
+	if negocio := ComoErrorNegocio(err); negocio.Status != http.StatusInternalServerError || !strings.Contains(negocio.Detalle, "DOCUMENTOS_CRUD_SERVICE") || consultasTipo != 2 {
+		t.Fatalf("sin DocumentosCrudService: error = %+v, consultas = %d", negocio, consultasTipo)
 	}
 }
 

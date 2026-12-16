@@ -131,7 +131,7 @@ func errorGeneracion(paso string, err error) *ErrorNegocio {
 // reporteConfigurado exige plantillas_mid, la plantilla del PDF y el gestor documental.
 func (s *Servicio) reporteConfigurado() error {
 	if s.plantillas == nil || s.plantillaReporte == "" || s.gestor == nil {
-		return errorConfiguracion("el reporte de las iniciativas necesita PlantillasMidService (PLANTILLAS_MID_SERVICE) y PlantillaReporteIniciativa (PLANTILLA_REPORTE_INICIATIVA) en conf/app.conf")
+		return errorConfiguracion("el reporte de las iniciativas necesita PlantillasMidService (PLANTILLAS_MID_SERVICE) y PlantillaReporteIniciativaId (PLANTILLA_REPORTE_INICIATIVA_ID) en conf/app.conf")
 	}
 	return nil
 }

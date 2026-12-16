@@ -190,7 +190,7 @@ func NuevoClienteAutenticacion(host string) *ClienteAutenticacion {
 func (c *ClienteAutenticacion) UsuarioDe(correo string) (UsuarioSistema, error) {
 	var usuario UsuarioSistema
 	if c.host == "" {
-		return usuario, errorConfiguracion("falta AutenticacionService (AUTENTICACION_MID_SERVICE) en conf/app.conf")
+		return usuario, errorConfiguracion("falta AutenticacionMidService (AUTENTICACION_MID_SERVICE) en conf/app.conf")
 	}
 	cuerpo, err := json.Marshal(map[string]string{"user": correo})
 	if err != nil {

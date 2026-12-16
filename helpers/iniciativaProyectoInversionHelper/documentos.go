@@ -199,7 +199,7 @@ type ClienteGestorDocumental struct {
 }
 
 // NuevoClienteGestorDocumental crea el cliente. Los hosts incluyen el esquema, como en conf/app.conf:
-// el del gestor documental (GestorDocumental) y el de documentos_crud (DocumentosService).
+// el del gestor documental (GestorDocumental) y el de documentos_crud (DocumentosCrudService).
 func NuevoClienteGestorDocumental(hostGestor, hostDocumentos string) *ClienteGestorDocumental {
 	return &ClienteGestorDocumental{
 		base:       strings.TrimSuffix(hostGestor, "/"),
@@ -267,7 +267,7 @@ func (c *ClienteGestorDocumental) idTipoDocumento() (int, error) {
 		return c.tipoDocumento, nil
 	}
 	if c.documentos == "" {
-		return 0, errorConfiguracion("falta DocumentosService (DOCUMENTOS_SERVICE) en conf/app.conf: con él se busca el tipo de documento %s de los anexos", codigoTipoDocumentoGestor)
+		return 0, errorConfiguracion("falta DocumentosCrudService (DOCUMENTOS_CRUD_SERVICE) en conf/app.conf: con él se busca el tipo de documento %s de los anexos", codigoTipoDocumentoGestor)
 	}
 	consulta := url.QueryEscape("CodigoAbreviacion:" + codigoTipoDocumentoGestor + ",Activo:true")
 	ruta := c.documentos + "/tipo_documento?query=" + consulta + "&fields=Id&limit=0"

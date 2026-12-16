@@ -72,11 +72,11 @@ type Configuracion struct {
 	Oikos            string // OikosService
 	Parametros       string // ParametrosService
 	GestorDocumental string // GestorDocumental
-	Documentos       string // DocumentosService (documentos_crud)
-	Autenticacion    string // AutenticacionService (autenticacion_mid, URL interna)
-	InfoUsuario      string // InfoUsuarioService (userinfo del servidor de autenticación)
+	Documentos       string // DocumentosCrudService (documentos_crud)
+	Autenticacion    string // AutenticacionMidService (autenticacion_mid, URL interna)
+	InfoUsuario      string // AutenticacionUserinfoUrl (userinfo del servidor de autenticación)
 	PlantillasMid    string // PlantillasMidService
-	PlantillaReporte string // PlantillaReporteIniciativa: id de la plantilla del PDF en plantillas_crud
+	PlantillaReporte string // PlantillaReporteIniciativaId: id de la plantilla del PDF en plantillas_crud
 }
 
 // NuevoServicio arma el servicio con lo que necesita siempre: planes_crud, las definiciones de
