@@ -1,10 +1,12 @@
 package iniciativaProyectoInversionHelper
 
 import (
+	"fmt"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 // arbolDePrueba sirve un árbol pequeño:
@@ -120,9 +122,9 @@ func (f *fuenteContada) Definicion(plantillaID string) (*Definicion, error) {
 	return f.leer(atomic.AddInt32(&f.lecturas, 1))
 }
 
-func TestCacheLeeCadaPlantillaUnaSolaVez(t *testing.T) {
+func TestCacheLeeCadaPlantillaUnaVezMientrasNoVence(t *testing.T) {
 	arbol := nuevoArbolDePrueba(true)
-	cache := NuevaCacheDefiniciones(NuevoCargadorDefiniciones(arbol, arbol, 2))
+	cache := NuevaCacheDefiniciones(NuevoCargadorDefiniciones(arbol, arbol, 2), time.Minute)
 
 	for i := 0; i < 3; i++ {
 		if _, err := cache.Definicion("plantilla"); err != nil {
@@ -132,6 +134,27 @@ func TestCacheLeeCadaPlantillaUnaSolaVez(t *testing.T) {
 	// Dos consultas de hijos: las de la plantilla y las del módulo A.
 	if consultas := atomic.LoadInt32(&arbol.consultasHijo); consultas != 2 {
 		t.Fatalf("se esperaba leer el árbol una vez (2 consultas de hijos) y hubo %d", consultas)
+	}
+}
+
+// Una plantilla que cambia en Construcción (o que se leyó mientras se armaba) se ve al vencer la
+// caché, sin reiniciar el mid.
+func TestCacheVuelveALeerLaPlantillaAlVencer(t *testing.T) {
+	fuente := &fuenteContada{leer: func(lectura int32) (*Definicion, error) {
+		return &Definicion{PlantillaID: "plantilla", Nombre: fmt.Sprintf("lectura %d", lectura)}, nil
+	}}
+	cache := NuevaCacheDefiniciones(fuente, time.Minute).(*definicionesEnCache)
+	ahora := time.Now()
+	cache.ahora = func() time.Time { return ahora }
+
+	primera, _ := cache.Definicion("plantilla")
+	ahora = ahora.Add(59 * time.Second)
+	if definicion, _ := cache.Definicion("plantilla"); definicion != primera {
+		t.Fatalf("antes de vencer se esperaba la definición guardada y llegó %q", definicion.Nombre)
+	}
+	ahora = ahora.Add(2 * time.Second)
+	if definicion, err := cache.Definicion("plantilla"); err != nil || definicion.Nombre != "lectura 2" {
+		t.Fatalf("al vencer se esperaba leer de nuevo: %+v, %v", definicion, err)
 	}
 }
 
@@ -145,7 +168,7 @@ func TestCacheComparteLaLecturaEnCurso(t *testing.T) {
 		<-liberar
 		return &Definicion{PlantillaID: "plantilla"}, nil
 	}}
-	cache := NuevaCacheDefiniciones(fuente)
+	cache := NuevaCacheDefiniciones(fuente, time.Minute)
 
 	const peticiones = 5
 	resultados := make([]*Definicion, peticiones)
@@ -182,7 +205,7 @@ func TestCacheNoGuardaErrores(t *testing.T) {
 		}
 		return &Definicion{PlantillaID: "plantilla"}, nil
 	}}
-	cache := NuevaCacheDefiniciones(fuente)
+	cache := NuevaCacheDefiniciones(fuente, time.Minute)
 
 	if _, err := cache.Definicion("plantilla"); err == nil {
 		t.Fatal("se esperaba el error de la primera lectura")
@@ -208,7 +231,7 @@ func TestCacheSeRecuperaDeUnaLecturaInterrumpida(t *testing.T) {
 		}
 		return &Definicion{PlantillaID: "plantilla"}, nil
 	}}
-	cache := NuevaCacheDefiniciones(fuente)
+	cache := NuevaCacheDefiniciones(fuente, time.Minute)
 
 	interrumpida := make(chan interface{})
 	go func() {

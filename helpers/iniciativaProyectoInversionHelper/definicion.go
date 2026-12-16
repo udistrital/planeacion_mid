@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 // FuenteDefiniciones entrega la definición (árbol de campos) de una plantilla.
@@ -189,18 +190,25 @@ func ordenDeMarca(descripcion string) int {
 // Caché
 // ---------------------------------------------------------------------------
 
-// definicionesEnCache guarda cada definición hasta que el mid se reinicia. Una
-// plantilla con iniciativas no se edita (si cambia el instrumento se carga una
-// nueva, con otro id), así que el árbol se recorre una sola vez por plantilla.
-// Si varias peticiones piden a la vez una plantilla que no está en la caché,
-// solo una la lee y las demás esperan ese resultado. Un error no se guarda: la
-// siguiente petición vuelve a leer.
+// definicionesEnCache guarda cada definición por un tiempo (duracion). Una plantilla
+// puede leerse mientras se arma en Construcción o corregirse después: al vencer se
+// vuelve a leer, así que un cambio se ve sin reiniciar el mid. Si varias peticiones
+// piden a la vez una plantilla que no está en la caché o venció, solo una la lee y
+// las demás esperan ese resultado. Un error no se guarda: la siguiente petición
+// vuelve a leer.
 type definicionesEnCache struct {
-	fuente FuenteDefiniciones
+	fuente   FuenteDefiniciones
+	duracion time.Duration
+	ahora    func() time.Time
 
 	mu           sync.Mutex
-	definiciones map[string]*Definicion
+	definiciones map[string]definicionEnCache
 	enCurso      map[string]*lecturaDefinicion
+}
+
+type definicionEnCache struct {
+	definicion *Definicion
+	vence      time.Time
 }
 
 // lecturaDefinicion es la lectura de una plantilla que está en curso; listo se
@@ -211,20 +219,23 @@ type lecturaDefinicion struct {
 	err        error
 }
 
-// NuevaCacheDefiniciones envuelve una fuente con caché en memoria.
-func NuevaCacheDefiniciones(fuente FuenteDefiniciones) FuenteDefiniciones {
+// NuevaCacheDefiniciones envuelve una fuente con una caché en memoria que guarda cada
+// definición durante duracion.
+func NuevaCacheDefiniciones(fuente FuenteDefiniciones, duracion time.Duration) FuenteDefiniciones {
 	return &definicionesEnCache{
 		fuente:       fuente,
-		definiciones: make(map[string]*Definicion),
+		duracion:     duracion,
+		ahora:        time.Now,
+		definiciones: make(map[string]definicionEnCache),
 		enCurso:      make(map[string]*lecturaDefinicion),
 	}
 }
 
 func (c *definicionesEnCache) Definicion(plantillaID string) (*Definicion, error) {
 	c.mu.Lock()
-	if definicion, existe := c.definiciones[plantillaID]; existe {
+	if guardada, existe := c.definiciones[plantillaID]; existe && c.ahora().Before(guardada.vence) {
 		c.mu.Unlock()
-		return definicion, nil
+		return guardada.definicion, nil
 	}
 	if lectura, existe := c.enCurso[plantillaID]; existe {
 		c.mu.Unlock()
@@ -244,7 +255,7 @@ func (c *definicionesEnCache) Definicion(plantillaID string) (*Definicion, error
 		c.mu.Lock()
 		delete(c.enCurso, plantillaID)
 		if lectura.err == nil {
-			c.definiciones[plantillaID] = lectura.definicion
+			c.definiciones[plantillaID] = definicionEnCache{definicion: lectura.definicion, vence: c.ahora().Add(c.duracion)}
 		}
 		c.mu.Unlock()
 		close(lectura.listo)

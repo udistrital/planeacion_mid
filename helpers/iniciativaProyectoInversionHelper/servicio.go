@@ -52,8 +52,13 @@ type Servicio struct {
 	segundoPlano     func(tarea func())
 }
 
-// duracionCacheUnidades es cuánto se guardan en memoria las unidades y los roles de un usuario.
-const duracionCacheUnidades = 5 * time.Minute
+const (
+	// duracionCacheUnidades es cuánto se guardan en memoria las unidades y los roles de un usuario.
+	duracionCacheUnidades = 5 * time.Minute
+	// duracionCacheDefiniciones es cuánto se guarda en memoria la definición de una plantilla: un
+	// cambio en Construcción se ve a más tardar en ese tiempo, como el de un catálogo.
+	duracionCacheDefiniciones = 10 * time.Minute
+)
 
 // Configuracion son las direcciones de los servicios que usa el módulo, con esquema, como en
 // conf/app.conf, y la plantilla del reporte en PDF.
@@ -95,7 +100,7 @@ func NuevoServicio(repo Repositorio, definiciones FuenteDefiniciones, catalogos 
 // notificaciones, y plantillas_mid, el reporte en PDF.
 func NuevoServicioPorDefecto(configuracion Configuracion) *Servicio {
 	crud := NuevoClienteCrud(configuracion.PlanesCrud)
-	definiciones := NuevaCacheDefiniciones(NuevoCargadorDefiniciones(crud, crud, 8))
+	definiciones := NuevaCacheDefiniciones(NuevoCargadorDefiniciones(crud, crud, 8), duracionCacheDefiniciones)
 	catalogos := NuevoRepositorioConInstrumentos(NuevoRepositorioConSedes(crud, NuevoClienteSedesOikos(configuracion.Oikos)), crud, time.Minute, 8)
 	gestor := NuevoClienteGestorDocumental(configuracion.GestorDocumental, configuracion.Documentos)
 	servicio := NuevoServicio(crud, definiciones, NuevosCatalogosConCache(catalogos, 10*time.Minute), gestor)

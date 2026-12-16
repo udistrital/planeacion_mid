@@ -19,8 +19,8 @@ Formulación de las iniciativas para proyectos de inversión a partir de plantil
 | Datos de cada submódulo | `submodulo_iniciativa`: un documento por iniciativa y submódulo, con `dato` (JSON legible armado con las claves de la plantilla), `observaciones`, `estado_submodulo_id` y `version` |
 
 **La iniciativa no copia el árbol de la plantilla:**
-- La definición se lee de la plantilla una sola vez y queda en memoria hasta que se reinicia el mid. Si varias peticiones la piden a la vez, una la lee y las demás esperan ese resultado; un error no se guarda.
-- Una plantilla con iniciativas no se edita. Si cambia el instrumento, se carga una plantilla nueva (con otro id, así que se lee la primera vez que se pide). Una plantilla corregida directamente en la base, en desarrollo, se ve al reiniciar el mid.
+- La definición se lee de la plantilla y queda 10 minutos en memoria, como un catálogo. Si varias peticiones la piden a la vez, una la lee y las demás esperan ese resultado; un error no se guarda.
+- Una plantilla con iniciativas no se edita. Si cambia el instrumento, se carga una plantilla nueva (con otro id, así que se lee la primera vez que se pide). Una corrección hecha en Construcción o en la base se ve a más tardar en 10 minutos (o al reiniciar el mid). La plantilla que se arma a mano en Construcción queda inactiva hasta terminarla: así no se ofrece a medias para crear iniciativas.
 
 **Cada nodo de la plantilla tiene en `dato`:**
 - Una `clave` técnica, única entre hermanos.
@@ -220,7 +220,7 @@ Una iniciativa Aprobada tiene un reporte en PDF con todo lo diligenciado. Se gen
 |---|---|
 | `modelo.go` | Tipos de la definición, documentos del crud, solicitudes y respuestas |
 | `crud.go` | Interfaces pequeñas por recurso (`RepositorioPlanes`, `RepositorioArbol`, `RepositorioCatalogos`, `RepositorioSubmodulos`, `RepositorioPeriodos`, `RepositorioElementosCatalogo`) y el cliente HTTP. A diferencia de `helpers.SendJson`, **trata 4xx/5xx y `Success: false` como error** |
-| `definicion.go` | Lee el árbol de la plantilla. Una llamada para los hijos de cada nodo y otra para su detalle, en paralelo con cupo; marca `[[orden:N]]`; valida que el primer nivel sean módulos y que no se repitan claves de submódulo; caché sin vencimiento con una sola lectura por plantilla |
+| `definicion.go` | Lee el árbol de la plantilla. Una llamada para los hijos de cada nodo y otra para su detalle, en paralelo con cupo; marca `[[orden:N]]`; valida que el primer nivel sean módulos y que no se repitan claves de submódulo; caché de 10 minutos con una sola lectura por plantilla |
 | `catalogos.go` | Catálogos. `CatalogosConCache` los lee de planes_crud (`/elemento-catalogo`, a través de `RepositorioElementosCatalogo`) y guarda cada uno 10 minutos en memoria; un catálogo vacío o un error no se guardan. Para pasarlos a Parámetros basta otra implementación de `RepositorioElementosCatalogo` |
 | `normalizacion.go` | Limpieza y campos calculados |
 | `validacion.go` | Una regla por tipo de campo en un mapa: para soportar un tipo nuevo se registra una regla |
@@ -262,7 +262,7 @@ Cubren:
 - Fechas de formulación: fuera de ellas no se crea, no se guarda, no se suben anexos ni se envía, el Jefe no observa y la OAP no da veredictos ni rechaza; quien no tiene nada que hacer en el estado no las consulta; cuenta la unidad de la iniciativa y el listado las lee una vez; si no se pueden revisar o falta `FIPI_SP`, solo se consulta; el cliente del crud pide los registros activos, reenvía el registro completo al actualizarlo y trata `Success: false` como error.
 - Habilitar y consultar fechas: el registro que rige a cada unidad (el más reciente, con o sin vigencia, con el Id como número o texto), el reparto de unidades (cerrar con un rango pasado, mismo rango como destino, registros que quedan vacíos, Ids repetidos), que vale lo último que se guarda, el orden de escritura y la validación de la solicitud.
 - Reporte en PDF: los datos de la iniciativa de ejemplo (portada con el responsable o «—» sin él, catálogos como en el formulario, valores traídos de otro submódulo, totales, fichas, matriz volteada, ningún id), que los textos lleguen a `plantillas_mid` escapados para HTML, que un catálogo que no responde impida generarlo, el formato de las cifras y la fecha en hora de Colombia; que se genere una sola vez al aprobar, que el listado y la vista general lo ofrezcan solo entonces, que si falla se genere al pedirlo, el 409 antes de Aprobado y el 403 a quien no consulta la iniciativa, que sin `plantillas_mid` la aprobación siga; y el cliente de `plantillas_mid` contra un servidor de prueba (exige un PDF, `Success: false` es error).
-- Carga del árbol y caché de definiciones: una lectura por plantilla, compartida por las peticiones simultáneas; un error o una lectura interrumpida no se guardan.
+- Carga del árbol y caché de definiciones: una lectura por plantilla mientras no vence y otra al vencer, compartida por las peticiones simultáneas; un error o una lectura interrumpida no se guardan.
 
 **Contra un crud real:** el crud debe tener el tipo de plan `IPI_SP` con sus estados, el tipo de seguimiento `FIPI_SP`, los catálogos en `elemento_catalogo` y una plantilla `IPI_SP` con `formato: true`.
 
