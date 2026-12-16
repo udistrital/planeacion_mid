@@ -79,10 +79,11 @@ var tareasPorEstado = map[string]tareas{
 // Quién hace la solicitud
 // ---------------------------------------------------------------------------
 
-// Actor es quien hace la solicitud: su documento y todos sus roles.
+// Actor es quien hace la solicitud: su documento y todos sus roles. Lo da el token de la sesión
+// (ver identidad.go), nunca el cuerpo ni la consulta: por eso no se lee del JSON.
 type Actor struct {
-	Usuario string   `json:"usuario"`
-	Roles   []string `json:"roles"`
+	Usuario string   `json:"-"`
+	Roles   []string `json:"-"`
 }
 
 // FuenteDependenciasUsuario da los ids de las unidades (dependencias de Oikos) de un usuario; la

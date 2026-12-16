@@ -387,7 +387,8 @@ type ErrorCampo struct {
 	Mensaje string `json:"mensaje"`
 }
 
-// Las solicitudes que escriben llevan el Actor (usuario y roles) en el cuerpo, junto a sus campos.
+// En las solicitudes que escriben, el controlador llena el Actor con el dueño del token; el resto
+// sale del cuerpo.
 
 // SolicitudCrearIniciativa es el cuerpo de POST /iniciativas. El usuario del Actor queda como
 // responsable. Sin PlantillaID se usa la plantilla más reciente; Nombre y Vigencias también son

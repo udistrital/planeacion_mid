@@ -42,6 +42,9 @@ type Servicio struct {
 	personas FuentePersonas
 	roles    FuenteRolesUsuario
 
+	// sesiones da quién hace cada solicitud a partir del token de su sesión (ver identidad.go).
+	sesiones *Sesiones
+
 	// plantillas (plantillas_mid) convierte en PDF la plantilla plantillaReporte con los datos de una
 	// iniciativa aprobada (ver reporte.go). Sin ellas, las iniciativas se aprueban igual y el reporte
 	// responde que el módulo no está configurado. candadosReporte evita generar dos veces el de una
@@ -53,7 +56,8 @@ type Servicio struct {
 }
 
 const (
-	// duracionCacheUnidades es cuánto se guardan en memoria las unidades y los roles de un usuario.
+	// duracionCacheUnidades es cuánto se guardan en memoria las unidades y los roles de un usuario,
+	// y el actor de cada token.
 	duracionCacheUnidades = 5 * time.Minute
 	// duracionCacheDefiniciones es cuánto se guarda en memoria la definición de una plantilla: un
 	// cambio en Construcción se ve a más tardar en ese tiempo, como el de un catálogo.
@@ -70,6 +74,7 @@ type Configuracion struct {
 	GestorDocumental string // GestorDocumental
 	Documentos       string // DocumentosService (documentos_crud)
 	Autenticacion    string // AutenticacionService (autenticacion_mid, URL interna)
+	InfoUsuario      string // InfoUsuarioService (userinfo del servidor de autenticación)
 	PlantillasMid    string // PlantillasMidService
 	PlantillaReporte string // PlantillaReporteIniciativa: id de la plantilla del PDF en plantillas_crud
 }
@@ -96,8 +101,9 @@ func NuevoServicio(repo Repositorio, definiciones FuenteDefiniciones, catalogos 
 // nombre de la dependencia en el listado de iniciativas; Terceros, el de quien crea la iniciativa,
 // observa o sube un anexo, las unidades de cada usuario y los correos de las notificaciones;
 // Parametros, los cargos con los que una vinculación da unidad; documentos_crud, el tipo de
-// documento de los anexos; autenticacion_mid, los roles de quienes pueden recibir las
-// notificaciones, y plantillas_mid, el reporte en PDF.
+// documento de los anexos; el servidor de autenticación (userinfo) y autenticacion_mid, quién hace
+// cada solicitud y los roles de quienes pueden recibir las notificaciones, y plantillas_mid, el
+// reporte en PDF.
 func NuevoServicioPorDefecto(configuracion Configuracion) *Servicio {
 	crud := NuevoClienteCrud(configuracion.PlanesCrud)
 	definiciones := NuevaCacheDefiniciones(NuevoCargadorDefiniciones(crud, crud, 8), duracionCacheDefiniciones)
@@ -113,6 +119,7 @@ func NuevoServicioPorDefecto(configuracion Configuracion) *Servicio {
 	servicio.unidadesConNombre = unidades
 	servicio.personas = personas
 	servicio.roles = NuevaCacheRoles(NuevoClienteAutenticacion(configuracion.Autenticacion), duracionCacheUnidades)
+	servicio.sesiones = NuevasSesiones(NuevoClienteInfoUsuario(configuracion.InfoUsuario), servicio.roles, duracionCacheUnidades)
 	servicio.plantillas = NuevoClientePlantillas(configuracion.PlantillasMid)
 	servicio.plantillaReporte = strings.TrimSpace(configuracion.PlantillaReporte)
 	return servicio
