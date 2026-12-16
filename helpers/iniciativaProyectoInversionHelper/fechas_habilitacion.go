@@ -13,9 +13,9 @@ import (
 // formulación (ver fechas.go).
 
 // SolicitudFechasFormulacion es lo que envía Planeación para habilitar un rango de fechas a unas
-// unidades. Usuario es el documento de quien las habilita.
+// unidades. El usuario del Actor queda como quien las habilitó.
 type SolicitudFechasFormulacion struct {
-	Usuario     string          `json:"usuario"`
+	Actor
 	FechaInicio string          `json:"fecha_inicio"`
 	FechaFin    string          `json:"fecha_fin"`
 	Unidades    []UnidadInteres `json:"unidades"`
@@ -32,8 +32,17 @@ type FechasFormulacion struct {
 // HabilitarFechas deja a las unidades de la solicitud solo en el registro con ese rango: se les quita
 // a los demás registros y se agregan al que ya tenga esas fechas, o a uno nuevo. Primero escribe el
 // registro que queda con las unidades y después los demás, para que una falla a mitad de camino no
-// deje unidades sin fechas. Devuelve los registros escritos.
+// deje unidades sin fechas. Devuelve los registros escritos. Las habilita solo la OAP (un rol de su
+// carril); a los demás les responde 403.
 func (s *Servicio) HabilitarFechas(solicitud SolicitudFechasFormulacion) ([]PeriodoFormulacion, error) {
+	q, err := s.solicitante(solicitud.Actor)
+	if err != nil {
+		return nil, err
+	}
+	if CarrilOAP.rolEn(q.Roles) == "" {
+		return nil, errorProhibido("Solo la Oficina Asesora de Planeación habilita las fechas de formulación.").
+			conDetalle("el usuario %s con roles %v no es de la OAP", q.Usuario, q.Roles)
+	}
 	inicio, fin, err := rangoDeFechas(solicitud.FechaInicio, solicitud.FechaFin)
 	if err != nil {
 		return nil, err
@@ -55,11 +64,10 @@ func (s *Servicio) HabilitarFechas(solicitud SolicitudFechasFormulacion) ([]Peri
 		return nil, registroDeFechasMalFormado(err)
 	}
 
-	usuario := strings.TrimSpace(solicitud.Usuario)
 	escritos := []PeriodoFormulacion{}
 	if crear != nil {
 		crear.TipoSeguimientoID = tipo.ID
-		crear.UsuarioModificacion = usuario
+		crear.UsuarioModificacion = q.Usuario
 		creado, err := s.repo.CrearPeriodo(*crear)
 		if err != nil {
 			return nil, err
@@ -67,9 +75,7 @@ func (s *Servicio) HabilitarFechas(solicitud SolicitudFechasFormulacion) ([]Peri
 		escritos = append(escritos, *creado)
 	}
 	for _, periodo := range actualizar {
-		if usuario != "" {
-			periodo.UsuarioModificacion = usuario
-		}
+		periodo.UsuarioModificacion = q.Usuario
 		actualizado, err := s.repo.ActualizarPeriodo(periodo)
 		if err != nil {
 			return nil, err

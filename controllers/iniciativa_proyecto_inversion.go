@@ -103,22 +103,25 @@ func (c *IniciativaProyectoInversionController) ConsultarFechasFormulacion() {
 
 // HabilitarFechasFormulacion ...
 // @Title HabilitarFechasFormulacion
-// @Description Habilita un rango de fechas de formulación de iniciativas a unas unidades. Cada unidad queda en un solo registro activo, el de ese rango: lo último que se guarda es lo que vale. Responde los registros escritos
-// @Param	body	body	iniciativaProyectoInversionHelper.SolicitudFechasFormulacion	true	"usuario, fecha_inicio, fecha_fin (RFC 3339 o AAAA-MM-DD) y unidades ([{ Id, Nombre }])"
+// @Description La OAP habilita un rango de fechas de formulación de iniciativas a unas unidades. Cada unidad queda en un solo registro activo, el de ese rango: lo último que se guarda es lo que vale. Quien las habilita es el usuario de la sesión. Responde los registros escritos
+// @Param	body	body	iniciativaProyectoInversionHelper.SolicitudFechasFormulacion	true	"fecha_inicio, fecha_fin (RFC 3339 o AAAA-MM-DD) y unidades ([{ Id, Nombre }])"
 // @Success 200 {object} []iniciativaProyectoInversionHelper.PeriodoFormulacion
 // @Failure 400 Fechas inválidas, el inicio es posterior al fin o no hay unidades
 // @Failure 401 Falta el token de la sesión o no es válido
+// @Failure 403 El usuario no es de la OAP
 // @Failure 502 Error en planes_crud
 // @router /fechas-formulacion [put]
 func (c *IniciativaProyectoInversionController) HabilitarFechasFormulacion() {
 	defer helpers.ErrorController(c.Controller, "IniciativaProyectoInversionController")
-	if _, ok := c.actor(); !ok {
+	actor, ok := c.actor()
+	if !ok {
 		return
 	}
 	var solicitud iniciativaProyectoInversionHelper.SolicitudFechasFormulacion
 	if !c.leerCuerpo(&solicitud) {
 		return
 	}
+	solicitud.Actor = actor
 	periodos, err := servicioIniciativas().HabilitarFechas(solicitud)
 	c.responder(http.StatusOK, periodos, err)
 }

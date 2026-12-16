@@ -451,7 +451,7 @@ func TestEjemploAyBQuedaCadaUnidadEnUnSoloRegistro(t *testing.T) {
 
 // solicitudFechas habilita del día inicio al día fin las unidades indicadas.
 func solicitudFechas(inicio, fin string, unidades ...UnidadInteres) SolicitudFechasFormulacion {
-	return SolicitudFechasFormulacion{Usuario: "1001", FechaInicio: inicio + "T05:00:00.000Z", FechaFin: fin + "T05:00:00.000Z", Unidades: unidades}
+	return SolicitudFechasFormulacion{Actor: oap(), FechaInicio: inicio + "T05:00:00.000Z", FechaFin: fin + "T05:00:00.000Z", Unidades: unidades}
 }
 
 // Vale lo último que se guarda, sea para abrir o para cerrar.
@@ -538,10 +538,10 @@ func TestHabilitarFechasEscribeElRegistroNuevoPrimero(t *testing.T) {
 		t.Fatalf("se esperaba crear el registro nuevo y después actualizar A: %+v", escritos)
 	}
 	nuevo := escritos[0]
-	if nuevo.TipoSeguimientoID != tipoSeguimientoDePrueba || nuevo.UsuarioModificacion != "1001" || !reflect.DeepEqual(idsDe(t, nuevo), []int{14}) {
+	if nuevo.TipoSeguimientoID != tipoSeguimientoDePrueba || nuevo.UsuarioModificacion != documentoOAP || !reflect.DeepEqual(idsDe(t, nuevo), []int{14}) {
 		t.Fatalf("registro nuevo = %+v", nuevo)
 	}
-	if actualizado := escritos[1]; actualizado.UsuarioModificacion != "1001" || !reflect.DeepEqual(idsDe(t, actualizado), []int{7}) {
+	if actualizado := escritos[1]; actualizado.UsuarioModificacion != documentoOAP || !reflect.DeepEqual(idsDe(t, actualizado), []int{7}) {
 		t.Fatalf("registro A = %+v", actualizado)
 	}
 }
@@ -552,7 +552,7 @@ func TestHabilitarFechasValidaLaSolicitud(t *testing.T) {
 		solicitud SolicitudFechasFormulacion
 	}{
 		{"sin unidades", solicitudFechas("2026-12-01", "2026-12-15")},
-		{"fecha inválida", SolicitudFechasFormulacion{FechaInicio: "mañana", FechaFin: "2026-12-15", Unidades: []UnidadInteres{unidadIngenieria}}},
+		{"fecha inválida", SolicitudFechasFormulacion{Actor: oap(), FechaInicio: "mañana", FechaFin: "2026-12-15", Unidades: []UnidadInteres{unidadIngenieria}}},
 		{"el inicio es posterior al fin", solicitudFechas("2026-12-15", "2026-12-01", unidadIngenieria)},
 		{"el Id de la unidad no es un número", solicitudFechas("2026-12-01", "2026-12-15", UnidadInteres{ID: "14,activo:false", Nombre: "X"})},
 	}
@@ -562,6 +562,41 @@ func TestHabilitarFechasValidaLaSolicitud(t *testing.T) {
 			antes := append([]PeriodoFormulacion(nil), repo.periodos...)
 			_, err := servicio.HabilitarFechas(caso.solicitud)
 			exigirStatus(t, err, http.StatusBadRequest)
+			if !reflect.DeepEqual(repo.periodos, antes) {
+				t.Fatalf("no debió escribirse nada: %+v", repo.periodos)
+			}
+		})
+	}
+}
+
+// Las fechas las habilita la OAP, con cualquiera de los roles de su carril; a los demás se les
+// responde 403 sin escribir nada.
+func TestSoloLaOAPHabilitaFechas(t *testing.T) {
+	asistenteOAP := Actor{Usuario: documentoOAP, Roles: []string{RolAsistentePlaneacion}}
+	for nombre, caso := range map[string]struct {
+		actor  Actor
+		status int
+	}{
+		"PLANEACION":           {oap(), 0},
+		"ASISTENTE_PLANEACION": {asistenteOAP, 0},
+		"Jefe de unidad":       {jefe(), http.StatusForbidden},
+		"formulador":           {formulador(), http.StatusForbidden},
+	} {
+		t.Run(nombre, func(t *testing.T) {
+			servicio, repo := nuevoServicioDePrueba(t)
+			antes := append([]PeriodoFormulacion(nil), repo.periodos...)
+			solicitud := solicitudFechas("2026-12-01", "2026-12-15", unidadIngenieria)
+			solicitud.Actor = caso.actor
+
+			_, err := servicio.HabilitarFechas(solicitud)
+
+			if caso.status == 0 {
+				if err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			exigirStatus(t, err, caso.status)
 			if !reflect.DeepEqual(repo.periodos, antes) {
 				t.Fatalf("no debió escribirse nada: %+v", repo.periodos)
 			}
