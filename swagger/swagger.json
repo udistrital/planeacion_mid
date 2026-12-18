@@ -1464,6 +1464,701 @@
                 }
             }
         },
+        "/iniciativa-proyecto-inversion/catalogos/{nombre}": {
+            "get": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Elementos de un catálogo de las iniciativas (procesos, productos, municipios...)",
+                "operationId": "IniciativaProyectoInversionController.ObtenerCatalogo",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "nombre",
+                        "description": "Nombre del catálogo",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "query",
+                        "name": "padre",
+                        "description": "Código del padre para filtrar (p. ej. departamento de los municipios)",
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/iniciativaProyectoInversionHelper.ItemCatalogo"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    }
+                }
+            }
+        },
+        "/iniciativa-proyecto-inversion/fechas-formulacion": {
+            "get": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Fechas de formulación de iniciativas de una unidad: las del registro más reciente que la tiene, el mismo con el que se habilita o se cierra la formulación. encontrado es false si la unidad no tiene fechas",
+                "operationId": "IniciativaProyectoInversionController.ConsultarFechasFormulacion",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "dependencia_id",
+                        "description": "Id de la dependencia (Oikos)",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.FechasFormulacion"
+                        }
+                    },
+                    "400": {
+                        "description": "Falta la unidad"
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "502": {
+                        "description": "Error consultando planes_crud"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "La OAP habilita un rango de fechas de formulación de iniciativas a unas unidades. Cada unidad queda en un solo registro activo, el de ese rango: lo último que se guarda es lo que vale. Quien las habilita es el usuario de la sesión. Responde los registros escritos",
+                "operationId": "IniciativaProyectoInversionController.HabilitarFechasFormulacion",
+                "parameters": [
+                    {
+                        "in": "body",
+                        "name": "body",
+                        "description": "fecha_inicio, fecha_fin (RFC 3339 o AAAA-MM-DD) y unidades ([{ Id, Nombre }])",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.SolicitudFechasFormulacion"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/iniciativaProyectoInversionHelper.PeriodoFormulacion"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Fechas inválidas, el inicio es posterior al fin o no hay unidades"
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "403": {
+                        "description": "El usuario no es de la OAP"
+                    },
+                    "502": {
+                        "description": "Error en planes_crud"
+                    }
+                }
+            }
+        },
+        "/iniciativa-proyecto-inversion/iniciativas": {
+            "get": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Iniciativas activas que consulta el usuario de la sesión (la OAP, todas; los demás, las de sus unidades), con su número, su estado general y lo que el usuario hace con cada una, de la más reciente a la más antigua",
+                "operationId": "IniciativaProyectoInversionController.ListarIniciativas",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/iniciativaProyectoInversionHelper.IniciativaListado"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Crea una iniciativa con todos sus submódulos sin formular, a nombre del usuario de la sesión. Si no se indica la plantilla, usa la más reciente",
+                "operationId": "IniciativaProyectoInversionController.CrearIniciativa",
+                "parameters": [
+                    {
+                        "in": "body",
+                        "name": "body",
+                        "description": "dependencia_id, plantilla_id (opcional), nombre (opcional), vigencias (opcional, lista JSON)",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.SolicitudCrearIniciativa"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.ResumenIniciativa"
+                        }
+                    },
+                    "400": {
+                        "description": "Solicitud inválida"
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "403": {
+                        "description": "El usuario no formula en esa unidad"
+                    },
+                    "409": {
+                        "description": "Fuera de las fechas de formulación de la unidad"
+                    }
+                }
+            }
+        },
+        "/iniciativa-proyecto-inversion/iniciativas/{id}": {
+            "get": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Vista general: estado de la iniciativa y de cada submódulo, y lo que el usuario de la sesión puede hacer con ella (permisos y acciones)",
+                "operationId": "IniciativaProyectoInversionController.ObtenerIniciativa",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "description": "Id de la iniciativa",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.ResumenIniciativa"
+                        }
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "403": {
+                        "description": "La iniciativa es de una unidad que el usuario no consulta"
+                    },
+                    "404": {
+                        "description": "No existe"
+                    }
+                }
+            }
+        },
+        "/iniciativa-proyecto-inversion/iniciativas/{id}/acciones/{accion}": {
+            "put": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Cambia el estado general de la iniciativa con una acción del carril del usuario. Al rechazar, el motivo queda en la iniciativa y la vista general lo trae (motivo_rechazo) mientras está Rechazada",
+                "operationId": "IniciativaProyectoInversionController.EjecutarAccion",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "description": "Id de la iniciativa",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "path",
+                        "name": "accion",
+                        "description": "enviar | aprobar | devolver | iniciar-revision | rechazar | retractar-rechazo",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "body",
+                        "name": "body",
+                        "description": "al rechazar, motivo",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.SolicitudAccion"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.ResumenIniciativa"
+                        }
+                    },
+                    "400": {
+                        "description": "La acción no existe o falta el motivo del rechazo"
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "403": {
+                        "description": "El usuario no actúa en el carril de la acción"
+                    },
+                    "409": {
+                        "description": "La acción no se permite en el estado actual, otra solicitud cambió el estado de la iniciativa o está fuera de fechas"
+                    }
+                }
+            }
+        },
+        "/iniciativa-proyecto-inversion/iniciativas/{id}/definicion": {
+            "get": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Construcción (submódulos y campos) de la plantilla de la iniciativa",
+                "operationId": "IniciativaProyectoInversionController.ObtenerDefinicion",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "description": "Id de la iniciativa",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.Definicion"
+                        }
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "403": {
+                        "description": "La iniciativa es de una unidad que el usuario no consulta"
+                    },
+                    "404": {
+                        "description": "No existe"
+                    }
+                }
+            }
+        },
+        "/iniciativa-proyecto-inversion/iniciativas/{id}/destinatarios": {
+            "get": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Quiénes reciben la notificación de que la iniciativa llegó a su estado actual (documento y correo institucional): Por aprobar, quienes tienen JEFE_DEPENDENCIA en su unidad; Por revisar OAP, quienes tienen PLANEACION o ASISTENTE_PLANEACION en Planeación; En revisión OAP, Por corregir, Aprobado y Rechazada, el responsable. En los demás estados, listas vacías",
+                "operationId": "IniciativaProyectoInversionController.ObtenerDestinatarios",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "description": "Id de la iniciativa",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.Destinatarios"
+                        }
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "403": {
+                        "description": "La iniciativa es de una unidad que el usuario no consulta"
+                    },
+                    "404": {
+                        "description": "No existe"
+                    },
+                    "502": {
+                        "description": "Error consultando Terceros"
+                    }
+                }
+            }
+        },
+        "/iniciativa-proyecto-inversion/iniciativas/{id}/reporte": {
+            "get": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Reporte en PDF de la iniciativa aprobada: el enlace del archivo en el gestor documental y su nombre. Se genera al aprobarla; si entonces falló, se genera ahora",
+                "operationId": "IniciativaProyectoInversionController.ObtenerReporte",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "description": "Id de la iniciativa",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.ReporteIniciativa"
+                        }
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "403": {
+                        "description": "La iniciativa es de una unidad que el usuario no consulta"
+                    },
+                    "404": {
+                        "description": "No existe"
+                    },
+                    "409": {
+                        "description": "La iniciativa no está aprobada"
+                    },
+                    "502": {
+                        "description": "Error en plantillas_mid o en el gestor documental"
+                    }
+                }
+            }
+        },
+        "/iniciativa-proyecto-inversion/iniciativas/{id}/submodulos/{clave}": {
+            "get": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Datos de un submódulo, sus errores vigentes y los datos de los submódulos de los que depende",
+                "operationId": "IniciativaProyectoInversionController.ObtenerSubmodulo",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "description": "Id de la iniciativa",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "path",
+                        "name": "clave",
+                        "description": "Clave del submódulo (p. ej. problematica)",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.SubmoduloConRelacionadas"
+                        }
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "403": {
+                        "description": "La iniciativa es de una unidad que el usuario no consulta"
+                    },
+                    "404": {
+                        "description": "No existe la iniciativa o el submódulo"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Guarda los datos de un submódulo. Responde los errores de validación; el submódulo queda Formulado solo si no hay errores",
+                "operationId": "IniciativaProyectoInversionController.GuardarSubmodulo",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "description": "Id de la iniciativa",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "path",
+                        "name": "clave",
+                        "description": "Clave del submódulo",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "body",
+                        "name": "body",
+                        "description": "version (la consultada) y datos",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.SolicitudGuardarSubmodulo"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.SubmoduloVista"
+                        }
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "403": {
+                        "description": "El usuario no formula la iniciativa"
+                    },
+                    "409": {
+                        "description": "La iniciativa no se puede editar, el submódulo está aprobado o cambió desde que se consultó, o está fuera de fechas"
+                    }
+                }
+            }
+        },
+        "/iniciativa-proyecto-inversion/iniciativas/{id}/submodulos/{clave}/documentos": {
+            "post": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Sube el archivo de un campo documento (Anexos) al gestor documental y responde su referencia. No cambia el submódulo: la referencia queda en la iniciativa al guardarlo (PUT .../submodulos/:clave)",
+                "operationId": "IniciativaProyectoInversionController.SubirDocumento",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "description": "Id de la iniciativa",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "path",
+                        "name": "clave",
+                        "description": "Clave del submódulo (p. ej. anexos)",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "body",
+                        "name": "body",
+                        "description": "clave (ruta del campo sin ids de fila, p. ej. otros_anexos.archivo), nombre y archivo (base64)",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.SolicitudDocumento"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.ReferenciaDocumento"
+                        }
+                    },
+                    "400": {
+                        "description": "Formato no permitido, archivo vacío o más grande de lo permitido"
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "403": {
+                        "description": "El usuario no formula la iniciativa"
+                    },
+                    "409": {
+                        "description": "La iniciativa o el submódulo no se pueden editar, o está fuera de fechas"
+                    },
+                    "502": {
+                        "description": "Error en el gestor documental"
+                    }
+                }
+            }
+        },
+        "/iniciativa-proyecto-inversion/iniciativas/{id}/submodulos/{clave}/observaciones": {
+            "post": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Publica una observación en el historial del submódulo y lo deja Con observaciones; su versión cambia, así que un veredicto dado sobre la versión anterior responde 409. Publican el Jefe, con la iniciativa Por aprobar, y la OAP, con la iniciativa En revisión OAP; en los demás estados nadie publica. Con el último veredicto de la OAP la iniciativa cambia de estado sola: va en estado_iniciativa",
+                "operationId": "IniciativaProyectoInversionController.AgregarObservacion",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "description": "Id de la iniciativa",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "path",
+                        "name": "clave",
+                        "description": "Clave del submódulo",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "body",
+                        "name": "body",
+                        "description": "texto",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.SolicitudObservacion"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.SubmoduloVista"
+                        }
+                    },
+                    "400": {
+                        "description": "Solicitud inválida"
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "403": {
+                        "description": "El usuario no actúa en el carril de este estado"
+                    },
+                    "409": {
+                        "description": "El estado de la iniciativa o del submódulo no permite observar, o está fuera de fechas"
+                    }
+                }
+            }
+        },
+        "/iniciativa-proyecto-inversion/iniciativas/{id}/submodulos/{clave}/revision": {
+            "put": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "La OAP aprueba el submódulo (veredicto Aprobado) mientras revisa la iniciativa. El veredicto Con observaciones se da con POST .../observaciones. Con el último veredicto la iniciativa cambia de estado sola: va en estado_iniciativa",
+                "operationId": "IniciativaProyectoInversionController.RevisarSubmodulo",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "description": "Id de la iniciativa",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "path",
+                        "name": "clave",
+                        "description": "Clave del submódulo",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "body",
+                        "name": "body",
+                        "description": "version (la consultada)",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.SolicitudRevisarSubmodulo"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "$ref": "#/definitions/iniciativaProyectoInversionHelper.SubmoduloVista"
+                        }
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "403": {
+                        "description": "El usuario no es de la OAP"
+                    },
+                    "409": {
+                        "description": "La iniciativa no está En revisión OAP, el submódulo no está formulado o cambió desde que se consultó, o está fuera de fechas"
+                    }
+                }
+            }
+        },
+        "/iniciativa-proyecto-inversion/plantillas": {
+            "get": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Plantillas (construcciones) activas de iniciativas para proyectos de inversión",
+                "operationId": "IniciativaProyectoInversionController.ListarPlantillas",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/iniciativaProyectoInversionHelper.PlantillaResumen"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "502": {
+                        "description": "Error consultando planes_crud"
+                    }
+                }
+            }
+        },
+        "/iniciativa-proyecto-inversion/unidades/{documento}": {
+            "get": {
+                "tags": [
+                    "iniciativa-proyecto-inversion"
+                ],
+                "description": "Unidades (dependencias de Oikos) del usuario según sus vinculaciones activas en Terceros, con los mismos cargos que Formulación. Lista vacía si no tiene ninguna. Cada usuario consulta solo las suyas",
+                "operationId": "IniciativaProyectoInversionController.ObtenerUnidades",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "documento",
+                        "description": "Documento del usuario de la sesión",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/iniciativaProyectoInversionHelper.Unidad"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Falta el token de la sesión o no es válido"
+                    },
+                    "403": {
+                        "description": "El documento no es el del usuario de la sesión"
+                    },
+                    "502": {
+                        "description": "Error consultando Terceros u Oikos"
+                    }
+                }
+            }
+        },
         "/inversion/actualiza_sub_detalle/{id}": {
             "put": {
                 "tags": [
@@ -3426,6 +4121,818 @@
         }
     },
     "definitions": {
+        "iniciativaProyectoInversionHelper.AccionDisponible": {
+            "title": "AccionDisponible",
+            "type": "object",
+            "properties": {
+                "accion": {
+                    "type": "string"
+                },
+                "habilitada": {
+                    "type": "boolean"
+                },
+                "motivo": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.Actor": {
+            "title": "Actor",
+            "type": "object"
+        },
+        "iniciativaProyectoInversionHelper.Booleano": {
+            "title": "Booleano",
+            "type": "boolean"
+        },
+        "iniciativaProyectoInversionHelper.ColumnaCodigo": {
+            "title": "ColumnaCodigo",
+            "type": "object",
+            "properties": {
+                "campo": {
+                    "type": "string"
+                },
+                "nombre": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.Condicion": {
+            "title": "Condicion",
+            "type": "object",
+            "properties": {
+                "campo": {
+                    "type": "string"
+                },
+                "distinto": {
+                    "type": "boolean"
+                },
+                "valor": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.Dato": {
+            "title": "Dato",
+            "type": "object",
+            "properties": {
+                "catalogo": {
+                    "type": "string"
+                },
+                "clave": {
+                    "type": "string"
+                },
+                "columna_codigo": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.ColumnaCodigo"
+                },
+                "decimales": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "depende_de": {
+                    "type": "string"
+                },
+                "desde": {
+                    "type": "string"
+                },
+                "editable": {
+                    "type": "boolean"
+                },
+                "espejo_de": {
+                    "type": "string"
+                },
+                "etiqueta_fila": {
+                    "type": "string"
+                },
+                "filas": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/iniciativaProyectoInversionHelper.ElementoClave"
+                    }
+                },
+                "filas_adicionales": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.FilasAdicionales"
+                },
+                "filas_obligatorias": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "filas_opcionales": {
+                    "type": "boolean"
+                },
+                "formatos": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "grupos_columnas": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/iniciativaProyectoInversionHelper.GrupoColumnas"
+                    }
+                },
+                "marcada_en": {
+                    "type": "string"
+                },
+                "max": {
+                    "type": "number",
+                    "format": "double"
+                },
+                "maxlength": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "min": {
+                    "type": "number",
+                    "format": "double"
+                },
+                "modulo": {
+                    "type": "boolean"
+                },
+                "mostrar": {
+                    "type": "string"
+                },
+                "mostrar_detalle": {
+                    "type": "string"
+                },
+                "multilinea": {
+                    "type": "boolean"
+                },
+                "multiple": {
+                    "type": "boolean"
+                },
+                "nombre_plan": {
+                    "type": "boolean"
+                },
+                "numerar_por": {
+                    "type": "string"
+                },
+                "obligatorio_si": {
+                    "type": "string"
+                },
+                "opciones_desde": {
+                    "type": "string"
+                },
+                "operacion": {
+                    "type": "string"
+                },
+                "operandos": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "plantilla": {
+                    "type": "string"
+                },
+                "required": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Booleano"
+                },
+                "sin_codigo": {
+                    "type": "boolean"
+                },
+                "solo_si": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Condicion"
+                },
+                "tamano_maximo_mb": {
+                    "type": "number",
+                    "format": "double"
+                },
+                "totales": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Totales"
+                },
+                "transformar": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "unica": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.Datos": {
+            "title": "Datos",
+            "type": "object"
+        },
+        "iniciativaProyectoInversionHelper.Definicion": {
+            "title": "Definicion",
+            "type": "object",
+            "properties": {
+                "modulos": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/iniciativaProyectoInversionHelper.Nodo"
+                    }
+                },
+                "nombre": {
+                    "type": "string"
+                },
+                "plantilla_id": {
+                    "type": "string"
+                },
+                "tipo_plan_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.Destinatarios": {
+            "title": "Destinatarios",
+            "type": "object",
+            "properties": {
+                "correos": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "documentos": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.ElementoClave": {
+            "title": "ElementoClave",
+            "type": "object",
+            "properties": {
+                "clave": {
+                    "type": "string"
+                },
+                "nombre": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.ErrorCampo": {
+            "title": "ErrorCampo",
+            "type": "object",
+            "properties": {
+                "mensaje": {
+                    "type": "string"
+                },
+                "ruta": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.Estado": {
+            "title": "Estado",
+            "type": "object",
+            "properties": {
+                "_id": {
+                    "type": "string"
+                },
+                "codigo_abreviacion": {
+                    "type": "string"
+                },
+                "color": {
+                    "type": "string"
+                },
+                "nombre": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.FechasFormulacion": {
+            "title": "FechasFormulacion",
+            "type": "object",
+            "properties": {
+                "encontrado": {
+                    "type": "boolean"
+                },
+                "fecha_fin": {
+                    "type": "string"
+                },
+                "fecha_inicio": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.FilasAdicionales": {
+            "title": "FilasAdicionales",
+            "type": "object",
+            "properties": {
+                "etiqueta": {
+                    "type": "string"
+                },
+                "max": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "nombre": {
+                    "type": "string"
+                },
+                "origen": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.GrupoColumnas": {
+            "title": "GrupoColumnas",
+            "type": "object",
+            "properties": {
+                "columnas": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/iniciativaProyectoInversionHelper.ElementoClave"
+                    }
+                },
+                "nombre": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.IDUnidad": {
+            "title": "IDUnidad",
+            "type": "string"
+        },
+        "iniciativaProyectoInversionHelper.IniciativaListado": {
+            "title": "IniciativaListado",
+            "type": "object",
+            "properties": {
+                "accion": {
+                    "type": "string"
+                },
+                "dependencia_id": {
+                    "type": "string"
+                },
+                "dependencia_nombre": {
+                    "type": "string"
+                },
+                "estado": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Estado"
+                },
+                "fecha_creacion": {
+                    "type": "string"
+                },
+                "fuera_de_fechas": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "nombre": {
+                    "type": "string"
+                },
+                "numero": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "responsable": {
+                    "type": "string"
+                },
+                "ver_reporte": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.ItemCatalogo": {
+            "title": "ItemCatalogo",
+            "type": "object",
+            "properties": {
+                "codigo": {
+                    "type": "string"
+                },
+                "descripcion": {
+                    "type": "string"
+                },
+                "nombre": {
+                    "type": "string"
+                },
+                "padre": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.Nodo": {
+            "title": "Nodo",
+            "type": "object",
+            "properties": {
+                "dato": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Dato"
+                },
+                "descripcion": {
+                    "type": "string"
+                },
+                "hijos": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/iniciativaProyectoInversionHelper.Nodo"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "nombre": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.Observacion": {
+            "title": "Observacion",
+            "type": "object",
+            "properties": {
+                "_id": {
+                    "type": "string"
+                },
+                "fecha": {
+                    "type": "string"
+                },
+                "rol": {
+                    "type": "string"
+                },
+                "texto": {
+                    "type": "string"
+                },
+                "usuario": {
+                    "type": "string"
+                },
+                "usuario_nombre": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.PeriodoFormulacion": {
+            "title": "PeriodoFormulacion",
+            "type": "object",
+            "properties": {
+                "_id": {
+                    "type": "string"
+                },
+                "activo": {
+                    "type": "boolean"
+                },
+                "fecha_creacion": {
+                    "type": "string"
+                },
+                "fecha_fin": {
+                    "type": "string"
+                },
+                "fecha_inicio": {
+                    "type": "string"
+                },
+                "fecha_modificacion": {
+                    "type": "string"
+                },
+                "nueva_estructura": {
+                    "type": "boolean"
+                },
+                "periodo_id": {
+                    "type": "string"
+                },
+                "planes_interes": {
+                    "type": "string"
+                },
+                "tipo_seguimiento_id": {
+                    "type": "string"
+                },
+                "unidades_interes": {
+                    "type": "string"
+                },
+                "usuario_modificacion": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.Permisos": {
+            "title": "Permisos",
+            "type": "object",
+            "properties": {
+                "acciones": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/iniciativaProyectoInversionHelper.AccionDisponible"
+                    }
+                },
+                "aprobar_submodulos": {
+                    "type": "boolean"
+                },
+                "editar": {
+                    "type": "boolean"
+                },
+                "observar": {
+                    "type": "boolean"
+                },
+                "ver_reporte": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.PlantillaResumen": {
+            "title": "PlantillaResumen",
+            "type": "object",
+            "properties": {
+                "descripcion": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "nombre": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.ReferenciaDocumento": {
+            "title": "ReferenciaDocumento",
+            "type": "object",
+            "properties": {
+                "enlace": {
+                    "type": "string"
+                },
+                "fecha": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "nombre": {
+                    "type": "string"
+                },
+                "usuario": {
+                    "type": "string"
+                },
+                "usuario_nombre": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.ReporteIniciativa": {
+            "title": "ReporteIniciativa",
+            "type": "object",
+            "properties": {
+                "enlace": {
+                    "type": "string"
+                },
+                "nombre": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.ResumenIniciativa": {
+            "title": "ResumenIniciativa",
+            "type": "object",
+            "properties": {
+                "dependencia_id": {
+                    "type": "string"
+                },
+                "estado": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Estado"
+                },
+                "fuera_de_fechas": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "modulos": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/iniciativaProyectoInversionHelper.ResumenModulo"
+                    }
+                },
+                "motivo_rechazo": {
+                    "type": "string"
+                },
+                "nombre": {
+                    "type": "string"
+                },
+                "permisos": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Permisos"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.ResumenModulo": {
+            "title": "ResumenModulo",
+            "type": "object",
+            "properties": {
+                "clave": {
+                    "type": "string"
+                },
+                "nombre": {
+                    "type": "string"
+                },
+                "submodulos": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/iniciativaProyectoInversionHelper.ResumenSubmodulo"
+                    }
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.ResumenSubmodulo": {
+            "title": "ResumenSubmodulo",
+            "type": "object",
+            "properties": {
+                "accion": {
+                    "type": "string"
+                },
+                "clave": {
+                    "type": "string"
+                },
+                "dependientes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "estado": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Estado"
+                },
+                "nombre": {
+                    "type": "string"
+                },
+                "observaciones": {
+                    "type": "integer",
+                    "format": "int64"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.SolicitudAccion": {
+            "title": "SolicitudAccion",
+            "type": "object",
+            "properties": {
+                "motivo": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.SolicitudCrearIniciativa": {
+            "title": "SolicitudCrearIniciativa",
+            "type": "object",
+            "properties": {
+                "dependencia_id": {
+                    "type": "string"
+                },
+                "nombre": {
+                    "type": "string"
+                },
+                "plantilla_id": {
+                    "type": "string"
+                },
+                "vigencias": {
+                    "type": "object"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.SolicitudDocumento": {
+            "title": "SolicitudDocumento",
+            "type": "object",
+            "properties": {
+                "archivo": {
+                    "type": "string"
+                },
+                "clave": {
+                    "type": "string"
+                },
+                "nombre": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.SolicitudFechasFormulacion": {
+            "title": "SolicitudFechasFormulacion",
+            "type": "object",
+            "properties": {
+                "fecha_fin": {
+                    "type": "string"
+                },
+                "fecha_inicio": {
+                    "type": "string"
+                },
+                "unidades": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/iniciativaProyectoInversionHelper.UnidadInteres"
+                    }
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.SolicitudGuardarSubmodulo": {
+            "title": "SolicitudGuardarSubmodulo",
+            "type": "object",
+            "properties": {
+                "datos": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Datos"
+                },
+                "version": {
+                    "type": "integer",
+                    "format": "int64"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.SolicitudObservacion": {
+            "title": "SolicitudObservacion",
+            "type": "object",
+            "properties": {
+                "texto": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.SolicitudRevisarSubmodulo": {
+            "title": "SolicitudRevisarSubmodulo",
+            "type": "object",
+            "properties": {
+                "version": {
+                    "type": "integer",
+                    "format": "int64"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.SubmoduloConRelacionadas": {
+            "title": "SubmoduloConRelacionadas",
+            "type": "object",
+            "properties": {
+                "relacionadas": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Datos"
+                },
+                "submodulo": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.SubmoduloVista"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.SubmoduloVista": {
+            "title": "SubmoduloVista",
+            "type": "object",
+            "properties": {
+                "datos": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Datos"
+                },
+                "errores": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/iniciativaProyectoInversionHelper.ErrorCampo"
+                    }
+                },
+                "estado": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Estado"
+                },
+                "estado_iniciativa": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Estado"
+                },
+                "observaciones": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/iniciativaProyectoInversionHelper.Observacion"
+                    }
+                },
+                "version": {
+                    "type": "integer",
+                    "format": "int64"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.Totales": {
+            "title": "Totales",
+            "type": "object",
+            "properties": {
+                "columnas": {
+                    "type": "boolean"
+                },
+                "filas": {
+                    "type": "boolean"
+                },
+                "titulo_columnas": {
+                    "type": "string"
+                },
+                "titulo_filas": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.Unidad": {
+            "title": "Unidad",
+            "type": "object",
+            "properties": {
+                "Id": {
+                    "type": "integer",
+                    "format": "int64"
+                },
+                "Nombre": {
+                    "type": "string"
+                }
+            }
+        },
+        "iniciativaProyectoInversionHelper.UnidadInteres": {
+            "title": "UnidadInteres",
+            "type": "object",
+            "properties": {
+                "Id": {
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.IDUnidad"
+                },
+                "Nombre": {
+                    "type": "string"
+                }
+            }
+        },
         "models.Arbol": {
             "title": "Arbol",
             "type": "object"
@@ -3479,6 +4986,10 @@
         {
             "name": "evaluacion",
             "description": "EvaluacionController operations for Evaluacion\n"
+        },
+        {
+            "name": "iniciativa-proyecto-inversion",
+            "description": "IniciativaProyectoInversionController expone la formulación de las iniciativas para proyectos de\ninversión con plantillas de Construcción, y sus fechas de formulación. Solo traduce HTTP; la\nlógica está en helpers/iniciativaProyectoInversionHelper. Toda solicitud trae el token de la\nsesión en el encabezado Authorization: de él sale quién la hace (sin token válido, 401).\n"
         }
     ]
 }
