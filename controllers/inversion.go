@@ -1268,6 +1268,7 @@ func (c *InversionController) InactivarMeta() {
 // @Title ProgMagnitudesPlan
 // @Description get Plan by id
 // @Param	id		path 	string	true		"The key for staticblock"
+// @Param	index		path 	string	true		"Índice de la meta en el plan"
 // @Param	body		body 	{}	true		"body for Plan content"
 // @Success 200
 // @Failure 403 :id is empty
@@ -1440,6 +1441,7 @@ func (c *InversionController) ProgMagnitudesPlan() {
 // @Title MagnitudesProgramadas
 // @Description get MagnitudesProgramadas
 // @Param	id		path 	string	true		"The key for staticblock"
+// @Param	indexMeta	path 	string	true		"Índice de la meta en el plan"
 // @Success 200
 // @Failure 403 :id is empty
 // @router /magnitudes/:id/:indexMeta [get]
@@ -1503,8 +1505,8 @@ func (c *InversionController) MagnitudesProgramadas() {
 }
 
 // CrearGrupoMeta ...
-// @Title CrearPlan
-// @Description post CrearPlan
+// @Title CrearGrupoMeta
+// @Description post CrearGrupoMeta
 // @Param	body		body 	{}	true		"body for Plan content"
 // @Success 200
 // @Failure 403

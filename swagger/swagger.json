@@ -2472,8 +2472,8 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "post CrearPlan",
-                "operationId": "InversionController.CrearPlan",
+                "description": "post CrearGrupoMeta",
+                "operationId": "InversionController.CrearGrupoMeta",
                 "parameters": [
                     {
                         "in": "body",
@@ -2685,6 +2685,13 @@
                         "description": "The key for staticblock",
                         "required": true,
                         "type": "string"
+                    },
+                    {
+                        "in": "path",
+                        "name": "indexMeta",
+                        "description": "Índice de la meta en el plan",
+                        "required": true,
+                        "type": "string"
                     }
                 ],
                 "responses": {
@@ -2709,6 +2716,13 @@
                         "in": "path",
                         "name": "id",
                         "description": "The key for staticblock",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "path",
+                        "name": "index",
+                        "description": "Índice de la meta en el plan",
                         "required": true,
                         "type": "string"
                     },
@@ -2950,8 +2964,8 @@
                 "parameters": [
                     {
                         "in": "path",
-                        "name": "id",
-                        "description": "The key for staticblock",
+                        "name": "unidad_id",
+                        "description": "Id de la unidad",
                         "required": true,
                         "type": "string"
                     }
@@ -3244,8 +3258,15 @@
                 "parameters": [
                     {
                         "in": "path",
-                        "name": "periodo",
-                        "description": "The key for staticblock",
+                        "name": "plan",
+                        "description": "Id del plan",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "path",
+                        "name": "tipo",
+                        "description": "Id del tipo de seguimiento",
                         "required": true,
                         "type": "string"
                     }
@@ -3356,8 +3377,15 @@
                 "parameters": [
                     {
                         "in": "path",
-                        "name": "periodo",
-                        "description": "The key for staticblock",
+                        "name": "plan_id",
+                        "description": "Id del plan",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "path",
+                        "name": "trimestre",
+                        "description": "Código de abreviación del trimestre (T1, T2, T3 o T4)",
                         "required": true,
                         "type": "string"
                     }
@@ -3437,8 +3465,22 @@
                 "parameters": [
                     {
                         "in": "path",
-                        "name": "periodo",
-                        "description": "The key for staticblock",
+                        "name": "plan_id",
+                        "description": "Id del plan",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "path",
+                        "name": "index",
+                        "description": "Índice de la actividad en el plan",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "path",
+                        "name": "trimestre",
+                        "description": "Id del periodo de seguimiento del trimestre",
                         "required": true,
                         "type": "string"
                     }
@@ -4032,7 +4074,7 @@
                     "seguimiento"
                 ],
                 "description": "put Seguimiento by id",
-                "operationId": "SeguimientoController.RevisarSeguimiento",
+                "operationId": "SeguimientoController.RevisarSeguimientoJefeDependencia",
                 "parameters": [
                     {
                         "in": "path",

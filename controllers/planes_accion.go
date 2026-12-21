@@ -33,7 +33,7 @@ func (c *PlanesAccionController) PlanesDeAccion() {
 // Get Tabla resumen por unidad...
 // @Title GetTablaResumenUnidad
 // @Description get Tabla Resumen filtrando por el id de la unidad
-// @Param	id		path 	string	true		"The key for staticblock"
+// @Param	unidad_id	path 	string	true		"Id de la unidad"
 // @Success 200 {object} models.Formulacion
 // @Failure 403 :id is empty
 // @router /:unidad_id [get]

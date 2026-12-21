@@ -425,7 +425,8 @@ func (c *SeguimientoController) AvalarPlan() {
 // CrearReportes ...
 // @Title CrearReportes
 // @Description get Seguimiento
-// @Param	periodo 	path 	string	true		"The key for staticblock"
+// @Param	plan		path 	string	true		"Id del plan"
+// @Param	tipo		path 	string	true		"Id del tipo de seguimiento"
 // @Success 200
 // @Failure 403
 // @router /crear_reportes/:plan/:tipo [post]
@@ -974,7 +975,9 @@ func (c *SeguimientoController) GuardarSeguimiento() {
 // GetSeguimiento ...
 // @Title GetSeguimiento
 // @Description get Seguimiento
-// @Param	periodo 	path 	string	true		"The key for staticblock"
+// @Param	plan_id		path 	string	true		"Id del plan"
+// @Param	index		path 	string	true		"Índice de la actividad en el plan"
+// @Param	trimestre	path 	string	true		"Id del periodo de seguimiento del trimestre"
 // @Success 200
 // @Failure 403
 // @router /get_seguimiento/:plan_id/:index/:trimestre [get]
@@ -1189,7 +1192,8 @@ func (c *SeguimientoController) GetAvanceIndicador() {
 // GetEstadoTrimestre ...
 // @Title GetEstadoTrimestre
 // @Description get Seguimiento del trimestre correspondiente
-// @Param	periodo 	path 	string	true		"The key for staticblock"
+// @Param	plan_id		path 	string	true		"Id del plan"
+// @Param	trimestre	path 	string	true		"Código de abreviación del trimestre (T1, T2, T3 o T4)"
 // @Success 200
 // @Failure 403
 // @Failure 404 not found resource
@@ -1971,8 +1975,8 @@ func (c *SeguimientoController) RevisarSeguimiento() {
 	c.ServeJSON()
 }
 
-// RevisarSeguimiento ...
-// @Title RevisarSeguimiento
+// RevisarSeguimientoJefeDependencia ...
+// @Title RevisarSeguimientoJefeDependencia
 // @Description put Seguimiento by id
 // @Param	id		path 	string	true		"The key for staticblock"
 // @Success 200 {object} models.Seguimiento
