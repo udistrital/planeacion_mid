@@ -1441,10 +1441,10 @@ func (c *InversionController) ProgMagnitudesPlan() {
 // @Title MagnitudesProgramadas
 // @Description get MagnitudesProgramadas
 // @Param	id		path 	string	true		"The key for staticblock"
-// @Param	indexMeta	path 	string	true		"Índice de la meta en el plan"
+// @Param	index		path 	string	true		"Índice de la meta en el plan"
 // @Success 200
 // @Failure 403 :id is empty
-// @router /magnitudes/:id/:indexMeta [get]
+// @router /magnitudes/:id/:index [get]
 func (c *InversionController) MagnitudesProgramadas() {
 	defer func() {
 		if err := recover(); err != nil {
@@ -1460,7 +1460,7 @@ func (c *InversionController) MagnitudesProgramadas() {
 	}()
 
 	id := c.Ctx.Input.Param(":id")
-	index := c.Ctx.Input.Param(":indexMeta")
+	index := c.Ctx.Input.Param(":index")
 	var res map[string]interface{}
 	//var body map[string]interface{}
 	var subgrupo map[string]interface{}
