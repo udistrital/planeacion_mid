@@ -2671,7 +2671,7 @@
                 }
             }
         },
-        "/inversion/magnitudes/{id}/{indexMeta}": {
+        "/inversion/magnitudes/{id}/{index}": {
             "get": {
                 "tags": [
                     "inversion"
@@ -2688,7 +2688,7 @@
                     },
                     {
                         "in": "path",
-                        "name": "indexMeta",
+                        "name": "index",
                         "description": "Índice de la meta en el plan",
                         "required": true,
                         "type": "string"
@@ -2702,9 +2702,7 @@
                         "description": ":id is empty"
                     }
                 }
-            }
-        },
-        "/inversion/magnitudes/{id}/{index}": {
+            },
             "put": {
                 "tags": [
                     "inversion"
