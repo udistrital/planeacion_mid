@@ -2,7 +2,7 @@
     "swagger": "2.0",
     "info": {
         "title": "beego Test API",
-        "description": "beego has a very cool tools to autogenerate documents for your API",
+        "description": "beego has a very cool tools to autogenerate documents for your API\n",
         "version": "1.0.0",
         "termsOfService": "http://beego.me/",
         "contact": {
@@ -20,7 +20,7 @@
                 "tags": [
                     "arbol"
                 ],
-                "description": "put the Nodo Arbol",
+                "description": "put the Nodo Arbol\n\u003cbr\u003e",
                 "operationId": "ArbolController.ActivarNodo",
                 "parameters": [
                     {
@@ -46,7 +46,7 @@
                 "tags": [
                     "arbol"
                 ],
-                "description": "activar the Plan Arbol",
+                "description": "activar the Plan Arbol\n\u003cbr\u003e",
                 "operationId": "ArbolController.ActivarPlan",
                 "parameters": [
                     {
@@ -72,7 +72,7 @@
                 "tags": [
                     "arbol"
                 ],
-                "description": "delete the Nodo Arbol",
+                "description": "delete the Nodo Arbol\n\u003cbr\u003e",
                 "operationId": "ArbolController.DeleteNodo",
                 "parameters": [
                     {
@@ -98,7 +98,7 @@
                 "tags": [
                     "arbol"
                 ],
-                "description": "delete the Plan Arbol",
+                "description": "delete the Plan Arbol\n\u003cbr\u003e",
                 "operationId": "ArbolController.DeletePlan",
                 "parameters": [
                     {
@@ -124,7 +124,7 @@
                 "tags": [
                     "arbol"
                 ],
-                "description": "get Arbol by id",
+                "description": "get Arbol by id\n\u003cbr\u003e",
                 "operationId": "ArbolController.GetArbol",
                 "parameters": [
                     {
@@ -153,7 +153,7 @@
                 "tags": [
                     "evaluacion"
                 ],
-                "description": "get Avance de Unidad",
+                "description": "get Avance de Unidad\n\u003cbr\u003e",
                 "operationId": "EvaluacionController.Avances",
                 "parameters": [
                     {
@@ -193,7 +193,7 @@
                 "tags": [
                     "evaluacion"
                 ],
-                "description": "get Planes que se pueden evaluar",
+                "description": "get Planes que se pueden evaluar\n\u003cbr\u003e",
                 "operationId": "EvaluacionController.PlanesAEvaluar",
                 "responses": {
                     "200": {
@@ -210,7 +210,7 @@
                 "tags": [
                     "evaluacion"
                 ],
-                "description": "get Planes y vigencias para la unidad y vigencia dado",
+                "description": "get Planes y vigencias para la unidad y vigencia dado\n\u003cbr\u003e",
                 "operationId": "EvaluacionController.GetPlanesPeriodo",
                 "parameters": [
                     {
@@ -243,7 +243,7 @@
                 "tags": [
                     "evaluacion"
                 ],
-                "description": "get Unidades",
+                "description": "get Unidades\n\u003cbr\u003e",
                 "operationId": "EvaluacionController.GetUnidades",
                 "parameters": [
                     {
@@ -276,7 +276,7 @@
                 "tags": [
                     "evaluacion"
                 ],
-                "description": "get Evaluacion",
+                "description": "get Evaluacion\n\u003cbr\u003e",
                 "operationId": "EvaluacionController.GetEvaluacion",
                 "parameters": [
                     {
@@ -316,7 +316,7 @@
                 "tags": [
                     "formato"
                 ],
-                "description": "get Formato",
+                "description": "get Formato\n\u003cbr\u003e",
                 "operationId": "FormatoController.GetAll",
                 "parameters": [
                     {
@@ -372,7 +372,7 @@
                 "tags": [
                     "formato"
                 ],
-                "description": "create Formato",
+                "description": "create Formato\n\u003cbr\u003e",
                 "operationId": "FormatoController.Create",
                 "parameters": [
                     {
@@ -403,7 +403,7 @@
                 "tags": [
                     "formato"
                 ],
-                "description": "get Formato by id",
+                "description": "get Formato by id\n\u003cbr\u003e",
                 "operationId": "FormatoController.GetFormato",
                 "parameters": [
                     {
@@ -430,7 +430,7 @@
                 "tags": [
                     "formato"
                 ],
-                "description": "update the Formato",
+                "description": "update the Formato\n\u003cbr\u003e",
                 "operationId": "FormatoController.Put",
                 "parameters": [
                     {
@@ -466,7 +466,7 @@
                 "tags": [
                     "formato"
                 ],
-                "description": "delete the Formato",
+                "description": "delete the Formato\n\u003cbr\u003e",
                 "operationId": "FormatoController.Delete",
                 "parameters": [
                     {
@@ -492,7 +492,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "put Formulacion by id",
+                "description": "put Formulacion by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.ActualizarActividad",
                 "parameters": [
                     {
@@ -537,7 +537,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "post Formulacion",
+                "description": "post Formulacion\n\u003cbr\u003e",
                 "operationId": "FormulacionController.CalculosDocentes",
                 "parameters": [
                     {
@@ -568,7 +568,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "put Cambio de cargo_id en VinculacionTercero by idVinculacion",
+                "description": "put Cambio de cargo_id en VinculacionTercero by idVinculacion\n\u003cbr\u003e",
                 "operationId": "FormulacionController.CambioCargoIdVinculacionTercero",
                 "parameters": [
                     {
@@ -606,7 +606,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "metodo post para creacion de formato PAF con niveles básicos",
+                "description": "metodo post para creacion de formato PAF con niveles básicos\n\u003cbr\u003e",
                 "operationId": "FormulacionController.ClonarFormatoPAF",
                 "parameters": [
                     {
@@ -637,7 +637,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "Metodo para clonar los PI y PED",
+                "description": "Metodo para clonar los PI y PED\n\u003cbr\u003e",
                 "operationId": "FormulacionController.ClonarPI_PED",
                 "parameters": [
                     {
@@ -666,7 +666,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "post Formulacion by id",
+                "description": "post Formulacion by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.ClonarFormato",
                 "parameters": [
                     {
@@ -704,7 +704,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "put Formulacion by id",
+                "description": "put Formulacion by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.DeleteActividad",
                 "parameters": [
                     {
@@ -740,7 +740,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "put Formulacion by id",
+                "description": "put Formulacion by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.DeleteIdentificacion",
                 "parameters": [
                     {
@@ -783,7 +783,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "put Formulacion by id",
+                "description": "put Formulacion by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.EstructuraPlanes",
                 "parameters": [
                     {
@@ -812,7 +812,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "put Formulacion by id",
+                "description": "put Formulacion by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.GetAllActividades",
                 "parameters": [
                     {
@@ -850,7 +850,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "put Formulacion by id",
+                "description": "put Formulacion by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.GetAllIdentificacion",
                 "parameters": [
                     {
@@ -886,7 +886,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "post Formulacion by id",
+                "description": "post Formulacion by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.GetArbolArmonizacion",
                 "parameters": [
                     {
@@ -924,7 +924,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "get Plan by id",
+                "description": "get Plan by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.GetPlan",
                 "parameters": [
                     {
@@ -960,7 +960,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "get Formulacion by id",
+                "description": "get Formulacion by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.GetPlanVersiones",
                 "parameters": [
                     {
@@ -1003,7 +1003,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "post Get planes en comun con unidades by id periodo-seguimiento",
+                "description": "post Get planes en comun con unidades by id periodo-seguimiento\n\u003cbr\u003e",
                 "operationId": "FormulacionController.GetPlanesUnidadesComun",
                 "parameters": [
                     {
@@ -1041,7 +1041,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "get Rubros",
+                "description": "get Rubros\n\u003cbr\u003e",
                 "operationId": "FormulacionController.GetRubros",
                 "responses": {
                     "200": {
@@ -1061,7 +1061,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "get Unidades",
+                "description": "get Unidades\n\u003cbr\u003e",
                 "operationId": "FormulacionController.GetUnidades",
                 "responses": {
                     "200": {
@@ -1081,7 +1081,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "put Formulacion by id",
+                "description": "put Formulacion by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.GuardarActividad",
                 "parameters": [
                     {
@@ -1119,7 +1119,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "put Formulacion by id",
+                "description": "put Formulacion by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.GuardarIdentificacion",
                 "parameters": [
                     {
@@ -1164,7 +1164,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "Peticion POST para definir fechas en planes de acción de funcionamiento e inversión para los procesos de formulación y seguimiento",
+                "description": "Peticion POST para definir fechas en planes de acción de funcionamiento e inversión para los procesos de formulación y seguimiento\n\u003cbr\u003e",
                 "operationId": "FormulacionController.DefinirFechasFuncionamiento",
                 "parameters": [
                     {
@@ -1195,7 +1195,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "get Observaciones Planes en formulacion",
+                "description": "get Observaciones Planes en formulacion\n\u003cbr\u003e",
                 "operationId": "FormulacionController.GetObservacionesPlanesEnFormulacion",
                 "parameters": [
                     {
@@ -1224,7 +1224,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "Peticion POST para obtener fechas parametrizadas en planes de acción de funcionamiento e inversión para los procesos de formulación y seguimiento",
+                "description": "Peticion POST para obtener fechas parametrizadas en planes de acción de funcionamiento e inversión para los procesos de formulación y seguimiento\n\u003cbr\u003e",
                 "operationId": "FormulacionController.ObtenerFechasParametrizadas",
                 "parameters": [
                     {
@@ -1255,7 +1255,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "get Rubros",
+                "description": "get Rubros\n\u003cbr\u003e",
                 "operationId": "FormulacionController.Planes",
                 "responses": {
                     "200": {
@@ -1275,7 +1275,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "get Planes en formulacion",
+                "description": "get Planes en formulacion\n\u003cbr\u003e",
                 "operationId": "FormulacionController.GetPlanesEnFormulacion",
                 "responses": {
                     "200": {
@@ -1295,7 +1295,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "get Formulacion by id",
+                "description": "get Formulacion by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.GetPonderacionActividades",
                 "parameters": [
                     {
@@ -1324,7 +1324,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "put Formulacion by id",
+                "description": "put Formulacion by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.VerificarIdentificaciones",
                 "parameters": [
                     {
@@ -1353,7 +1353,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "post Formulacion by id",
+                "description": "post Formulacion by id\n\u003cbr\u003e",
                 "operationId": "FormulacionController.VersionarPlan",
                 "parameters": [
                     {
@@ -1382,7 +1382,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "get VinculacionTercero",
+                "description": "get VinculacionTercero\n\u003cbr\u003e",
                 "operationId": "FormulacionController.VinculacionTercero",
                 "parameters": [
                     {
@@ -1411,7 +1411,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "get VinculacionTerceroByEmail",
+                "description": "get VinculacionTerceroByEmail\n\u003cbr\u003e",
                 "operationId": "FormulacionController.VinculacionTerceroByEmail",
                 "parameters": [
                     {
@@ -1440,7 +1440,7 @@
                 "tags": [
                     "formulacion"
                 ],
-                "description": "get VinculacionTerceroByIdentificacion",
+                "description": "get VinculacionTerceroByIdentificacion\n\u003cbr\u003e",
                 "operationId": "FormulacionController.VinculacionTerceroByIdentificacion",
                 "parameters": [
                     {
@@ -1469,7 +1469,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Elementos de un catálogo de las iniciativas (procesos, productos, municipios...)",
+                "description": "Elementos de un catálogo de las iniciativas (procesos, productos, municipios...)\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.ObtenerCatalogo",
                 "parameters": [
                     {
@@ -1507,7 +1507,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Fechas de formulación de iniciativas de una unidad: las del registro más reciente que la tiene, el mismo con el que se habilita o se cierra la formulación. encontrado es false si la unidad no tiene fechas",
+                "description": "Fechas de formulación de iniciativas de una unidad: las del registro más reciente que la tiene, el mismo con el que se habilita o se cierra la formulación. encontrado es false si la unidad no tiene fechas\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.ConsultarFechasFormulacion",
                 "parameters": [
                     {
@@ -1540,7 +1540,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "La OAP habilita un rango de fechas de formulación de iniciativas a unas unidades. Cada unidad queda en un solo registro activo, el de ese rango: lo último que se guarda es lo que vale. Quien las habilita es el usuario de la sesión. Responde los registros escritos",
+                "description": "La OAP habilita un rango de fechas de formulación de iniciativas a unas unidades. Cada unidad queda en un solo registro activo, el de ese rango: lo último que se guarda es lo que vale. Quien las habilita es el usuario de la sesión. Responde los registros escritos\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.HabilitarFechasFormulacion",
                 "parameters": [
                     {
@@ -1583,7 +1583,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Iniciativas activas que consulta el usuario de la sesión (la OAP, todas; los demás, las de sus unidades), con su número, su estado general y lo que el usuario hace con cada una, de la más reciente a la más antigua",
+                "description": "Iniciativas activas que consulta el usuario de la sesión (la OAP, todas; los demás, las de sus unidades), con su número, su estado general y lo que el usuario hace con cada una, de la más reciente a la más antigua\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.ListarIniciativas",
                 "responses": {
                     "200": {
@@ -1604,7 +1604,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Crea una iniciativa con todos sus submódulos sin formular, a nombre del usuario de la sesión. Si no se indica la plantilla, usa la más reciente",
+                "description": "Crea una iniciativa con todos sus submódulos sin formular, a nombre del usuario de la sesión. Si no se indica la plantilla, usa la más reciente\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.CrearIniciativa",
                 "parameters": [
                     {
@@ -1644,7 +1644,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Vista general: estado de la iniciativa y de cada submódulo, y lo que el usuario de la sesión puede hacer con ella (permisos y acciones)",
+                "description": "Vista general: estado de la iniciativa y de cada submódulo, y lo que el usuario de la sesión puede hacer con ella (permisos y acciones)\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.ObtenerIniciativa",
                 "parameters": [
                     {
@@ -1679,7 +1679,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Cambia el estado general de la iniciativa con una acción del carril del usuario. Al rechazar, el motivo queda en la iniciativa y la vista general lo trae (motivo_rechazo) mientras está Rechazada",
+                "description": "Cambia el estado general de la iniciativa con una acción del carril del usuario. Al rechazar, el motivo queda en la iniciativa y la vista general lo trae (motivo_rechazo) mientras está Rechazada\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.EjecutarAccion",
                 "parameters": [
                     {
@@ -1733,7 +1733,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Construcción (submódulos y campos) de la plantilla de la iniciativa",
+                "description": "Construcción (submódulos y campos) de la plantilla de la iniciativa\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.ObtenerDefinicion",
                 "parameters": [
                     {
@@ -1768,7 +1768,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Quiénes reciben la notificación de que la iniciativa llegó a su estado actual (documento y correo institucional): Por aprobar, quienes tienen JEFE_DEPENDENCIA en su unidad; Por revisar OAP, quienes tienen PLANEACION o ASISTENTE_PLANEACION en Planeación; En revisión OAP, Por corregir, Aprobado y Rechazada, el responsable. En los demás estados, listas vacías",
+                "description": "Quiénes reciben la notificación de que la iniciativa llegó a su estado actual (documento y correo institucional): Por aprobar, quienes tienen JEFE_DEPENDENCIA en su unidad; Por revisar OAP, quienes tienen PLANEACION o ASISTENTE_PLANEACION en Planeación; En revisión OAP, Por corregir, Aprobado y Rechazada, el responsable. En los demás estados, listas vacías\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.ObtenerDestinatarios",
                 "parameters": [
                     {
@@ -1806,7 +1806,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Reporte en PDF de la iniciativa aprobada: el enlace del archivo en el gestor documental y su nombre. Se genera al aprobarla; si entonces falló, se genera ahora",
+                "description": "Reporte en PDF de la iniciativa aprobada: el enlace del archivo en el gestor documental y su nombre. Se genera al aprobarla; si entonces falló, se genera ahora\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.ObtenerReporte",
                 "parameters": [
                     {
@@ -1847,7 +1847,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Datos de un submódulo, sus errores vigentes y los datos de los submódulos de los que depende",
+                "description": "Datos de un submódulo, sus errores vigentes y los datos de los submódulos de los que depende\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.ObtenerSubmodulo",
                 "parameters": [
                     {
@@ -1887,7 +1887,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Guarda los datos de un submódulo. Responde los errores de validación; el submódulo queda Formulado solo si no hay errores",
+                "description": "Guarda los datos de un submódulo. Responde los errores de validación; el submódulo queda Formulado solo si no hay errores\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.GuardarSubmodulo",
                 "parameters": [
                     {
@@ -1938,7 +1938,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Sube el archivo de un campo documento (Anexos) al gestor documental y responde su referencia. No cambia el submódulo: la referencia queda en la iniciativa al guardarlo (PUT .../submodulos/:clave)",
+                "description": "Sube el archivo de un campo documento (Anexos) al gestor documental y responde su referencia. No cambia el submódulo: la referencia queda en la iniciativa al guardarlo (PUT .../submodulos/:clave)\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.SubirDocumento",
                 "parameters": [
                     {
@@ -1995,7 +1995,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Publica una observación en el historial del submódulo y lo deja Con observaciones; su versión cambia, así que un veredicto dado sobre la versión anterior responde 409. Publican el Jefe, con la iniciativa Por aprobar, y la OAP, con la iniciativa En revisión OAP; en los demás estados nadie publica. Con el último veredicto de la OAP la iniciativa cambia de estado sola: va en estado_iniciativa",
+                "description": "Publica una observación en el historial del submódulo y lo deja Con observaciones; su versión cambia, así que un veredicto dado sobre la versión anterior responde 409. Publican el Jefe, con la iniciativa Por aprobar, y la OAP, con la iniciativa En revisión OAP; en los demás estados nadie publica. Con el último veredicto de la OAP la iniciativa cambia de estado sola: va en estado_iniciativa\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.AgregarObservacion",
                 "parameters": [
                     {
@@ -2049,7 +2049,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "La OAP aprueba el submódulo (veredicto Aprobado) mientras revisa la iniciativa. El veredicto Con observaciones se da con POST .../observaciones. Con el último veredicto la iniciativa cambia de estado sola: va en estado_iniciativa",
+                "description": "La OAP aprueba el submódulo (veredicto Aprobado) mientras revisa la iniciativa. El veredicto Con observaciones se da con POST .../observaciones. Con el último veredicto la iniciativa cambia de estado sola: va en estado_iniciativa\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.RevisarSubmodulo",
                 "parameters": [
                     {
@@ -2100,7 +2100,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Plantillas (construcciones) activas de iniciativas para proyectos de inversión",
+                "description": "Plantillas (construcciones) activas de iniciativas para proyectos de inversión\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.ListarPlantillas",
                 "responses": {
                     "200": {
@@ -2126,7 +2126,7 @@
                 "tags": [
                     "iniciativa-proyecto-inversion"
                 ],
-                "description": "Unidades (dependencias de Oikos) del usuario según sus vinculaciones activas en Terceros, con los mismos cargos que Formulación. Lista vacía si no tiene ninguna. Cada usuario consulta solo las suyas",
+                "description": "Unidades (dependencias de Oikos) del usuario según sus vinculaciones activas en Terceros, con los mismos cargos que Formulación. Lista vacía si no tiene ninguna. Cada usuario consulta solo las suyas\n\u003cbr\u003e",
                 "operationId": "IniciativaProyectoInversionController.ObtenerUnidades",
                 "parameters": [
                     {
@@ -2164,7 +2164,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "put Inversion by id",
+                "description": "put Inversion by id\n\u003cbr\u003e",
                 "operationId": "InversionController.ActualizarSubgrupoDetalle",
                 "parameters": [
                     {
@@ -2199,7 +2199,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "put Inversion by id",
+                "description": "put Inversion by id\n\u003cbr\u003e",
                 "operationId": "InversionController.ActualizarActividad",
                 "parameters": [
                     {
@@ -2241,7 +2241,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "put Inversion by id",
+                "description": "put Inversion by id\n\u003cbr\u003e",
                 "operationId": "InversionController.ActualizarMetaPlan",
                 "parameters": [
                     {
@@ -2283,7 +2283,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "put Inversion by id",
+                "description": "put Inversion by id\n\u003cbr\u003e",
                 "operationId": "InversionController.ActualizarPresupuestoMeta",
                 "parameters": [
                     {
@@ -2325,7 +2325,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "put Inversion by id",
+                "description": "put Inversion by id\n\u003cbr\u003e",
                 "operationId": "InversionController.ActualizarProyectoGeneral",
                 "parameters": [
                     {
@@ -2360,7 +2360,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "put Inversion by id",
+                "description": "put Inversion by id\n\u003cbr\u003e",
                 "operationId": "InversionController.ActualizarTablaActividad",
                 "parameters": [
                     {
@@ -2402,7 +2402,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "put Inversion by id",
+                "description": "put Inversion by id\n\u003cbr\u003e",
                 "operationId": "InversionController.AllMetasPlan",
                 "parameters": [
                     {
@@ -2437,7 +2437,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "get Plan by id",
+                "description": "get Plan by id\n\u003cbr\u003e",
                 "operationId": "InversionController.ArmonizarInversion",
                 "parameters": [
                     {
@@ -2472,7 +2472,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "post CrearGrupoMeta",
+                "description": "post CrearGrupoMeta\n\u003cbr\u003e",
                 "operationId": "InversionController.CrearGrupoMeta",
                 "parameters": [
                     {
@@ -2500,7 +2500,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "post CrearPlan",
+                "description": "post CrearPlan\n\u003cbr\u003e",
                 "operationId": "InversionController.CrearPlan",
                 "parameters": [
                     {
@@ -2528,7 +2528,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "get Plan by id",
+                "description": "get Plan by id\n\u003cbr\u003e",
                 "operationId": "InversionController.GetPlan",
                 "parameters": [
                     {
@@ -2554,7 +2554,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "get GetPlanId",
+                "description": "get GetPlanId\n\u003cbr\u003e",
                 "operationId": "InversionController.GetPlanId",
                 "parameters": [
                     {
@@ -2580,7 +2580,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "post AddProyecto",
+                "description": "post AddProyecto\n\u003cbr\u003e",
                 "operationId": "InversionController.GuardarDocumentos",
                 "parameters": [
                     {
@@ -2608,7 +2608,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "put Inversion by id",
+                "description": "put Inversion by id\n\u003cbr\u003e",
                 "operationId": "InversionController.GuardarMeta",
                 "parameters": [
                     {
@@ -2643,7 +2643,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "put Inversion by id",
+                "description": "put Inversion by id\n\u003cbr\u003e",
                 "operationId": "InversionController.InactivarMeta",
                 "parameters": [
                     {
@@ -2676,7 +2676,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "get MagnitudesProgramadas",
+                "description": "get MagnitudesProgramadas\n\u003cbr\u003e",
                 "operationId": "InversionController.MagnitudesProgramadas",
                 "parameters": [
                     {
@@ -2707,7 +2707,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "get Plan by id",
+                "description": "get Plan by id\n\u003cbr\u003e",
                 "operationId": "InversionController.ProgMagnitudesPlan",
                 "parameters": [
                     {
@@ -2749,7 +2749,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "get GetMetasProyect",
+                "description": "get GetMetasProyect\n\u003cbr\u003e",
                 "operationId": "InversionController.GetMetasProyect",
                 "parameters": [
                     {
@@ -2775,7 +2775,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "post AddProyecto",
+                "description": "post AddProyecto\n\u003cbr\u003e",
                 "operationId": "InversionController.AddProyecto",
                 "parameters": [
                     {
@@ -2800,7 +2800,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "get GetProyectoId",
+                "description": "get GetProyectoId\n\u003cbr\u003e",
                 "operationId": "InversionController.GetProyectoId",
                 "parameters": [
                     {
@@ -2824,7 +2824,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "post EditProyecto",
+                "description": "post EditProyecto\n\u003cbr\u003e",
                 "operationId": "InversionController.EditProyecto",
                 "parameters": [
                     {
@@ -2859,7 +2859,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "get GetAllProyectos",
+                "description": "get GetAllProyectos\n\u003cbr\u003e",
                 "operationId": "InversionController.GetAllProyectos",
                 "parameters": [
                     {
@@ -2885,7 +2885,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "get VerificarMagnitudesProgramadas",
+                "description": "get VerificarMagnitudesProgramadas\n\u003cbr\u003e",
                 "operationId": "InversionController.VerificarMagnitudesProgramadas",
                 "parameters": [
                     {
@@ -2911,7 +2911,7 @@
                 "tags": [
                     "inversion"
                 ],
-                "description": "post Inversion by id",
+                "description": "post Inversion by id\n\u003cbr\u003e",
                 "operationId": "InversionController.VersionarPlan",
                 "parameters": [
                     {
@@ -2937,7 +2937,7 @@
                 "tags": [
                     "planes_accion"
                 ],
-                "description": "get Planes de Acción",
+                "description": "get Planes de Acción\n\u003cbr\u003e",
                 "operationId": "PlanesAccionController.GetPlanesDeAccion",
                 "responses": {
                     "200": {
@@ -2957,7 +2957,7 @@
                 "tags": [
                     "planes_accion"
                 ],
-                "description": "get Tabla Resumen filtrando por el id de la unidad",
+                "description": "get Tabla Resumen filtrando por el id de la unidad\n\u003cbr\u003e",
                 "operationId": "PlanesAccionController.GetTablaResumenUnidad",
                 "parameters": [
                     {
@@ -2986,7 +2986,7 @@
                 "tags": [
                     "reportes"
                 ],
-                "description": "post Reportes by id",
+                "description": "post Reportes by id\n\u003cbr\u003e",
                 "operationId": "ReportesController.Desagregado",
                 "parameters": [
                     {
@@ -3017,7 +3017,7 @@
                 "tags": [
                     "reportes"
                 ],
-                "description": "post Reportes by id",
+                "description": "post Reportes by id\n\u003cbr\u003e",
                 "operationId": "ReportesController.Necesidades",
                 "parameters": [
                     {
@@ -3055,7 +3055,7 @@
                 "tags": [
                     "reportes"
                 ],
-                "description": "post Reportes by id",
+                "description": "post Reportes by id\n\u003cbr\u003e",
                 "operationId": "ReportesController.PlanAccionAnual",
                 "parameters": [
                     {
@@ -3093,7 +3093,7 @@
                 "tags": [
                     "reportes"
                 ],
-                "description": "post Reportes by id",
+                "description": "post Reportes by id\n\u003cbr\u003e",
                 "operationId": "ReportesController.PlanAccionEvaluacion",
                 "parameters": [
                     {
@@ -3131,7 +3131,7 @@
                 "tags": [
                     "reportes"
                 ],
-                "description": "post Reportes by id",
+                "description": "post Reportes by id\n\u003cbr\u003e",
                 "operationId": "ReportesController.PlanAccionAnualGeneral",
                 "parameters": [
                     {
@@ -3169,7 +3169,7 @@
                 "tags": [
                     "reportes"
                 ],
-                "description": "post ValidarReporte",
+                "description": "post ValidarReporte\n\u003cbr\u003e",
                 "operationId": "ReportesController.ValidarReporte",
                 "parameters": [
                     {
@@ -3197,7 +3197,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "Post para avalar plan y crear reportes de seguimiento",
+                "description": "Post para avalar plan y crear reportes de seguimiento\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.AvalarPlan",
                 "parameters": [
                     {
@@ -3223,7 +3223,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "post Brecha y Estado para Plan dado",
+                "description": "post Brecha y Estado para Plan dado\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.ObtenerPromedioBrechayEstado",
                 "parameters": [
                     {
@@ -3251,7 +3251,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "get Seguimiento",
+                "description": "get Seguimiento\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.CrearReportes",
                 "parameters": [
                     {
@@ -3284,7 +3284,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "get Seguimiento de los trimestres correspondientes",
+                "description": "get Seguimiento de los trimestres correspondientes\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.EstadoTrimestres",
                 "parameters": [
                     {
@@ -3313,7 +3313,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "get Seguimiento",
+                "description": "get Seguimiento\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.GetActividadeGenerales",
                 "parameters": [
                     {
@@ -3339,7 +3339,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "post Seguimiento by id",
+                "description": "post Seguimiento by id\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.GetAvanceIndicador",
                 "parameters": [
                     {
@@ -3370,7 +3370,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "get Seguimiento del trimestre correspondiente",
+                "description": "get Seguimiento del trimestre correspondiente\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.GetEstadoTrimestre",
                 "parameters": [
                     {
@@ -3406,7 +3406,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "get Seguimiento",
+                "description": "get Seguimiento\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.Indicadores",
                 "parameters": [
                     {
@@ -3432,7 +3432,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "get Seguimiento",
+                "description": "get Seguimiento\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.GetPeriodos",
                 "parameters": [
                     {
@@ -3458,7 +3458,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "get Seguimiento",
+                "description": "get Seguimiento\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.GetSeguimiento",
                 "parameters": [
                     {
@@ -3498,7 +3498,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "put Seguimiento by id",
+                "description": "put Seguimiento by id\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.GuardarCualitativo",
                 "parameters": [
                     {
@@ -3547,7 +3547,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "put Seguimiento by id",
+                "description": "put Seguimiento by id\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.GuardarCuantitativo",
                 "parameters": [
                     {
@@ -3596,7 +3596,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "put Seguimiento by id",
+                "description": "put Seguimiento by id\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.GuardarDocumentos",
                 "parameters": [
                     {
@@ -3645,7 +3645,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "put Seguimiento by id",
+                "description": "put Seguimiento by id\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.GuardarSeguimiento",
                 "parameters": [
                     {
@@ -3697,7 +3697,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "get Seguimiento",
+                "description": "get Seguimiento\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.HabilitarReportes",
                 "parameters": [
                     {
@@ -3725,7 +3725,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "post Segrar la informacion de los seguimientos",
+                "description": "post Segrar la informacion de los seguimientos\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.MigrarInformacion",
                 "parameters": [
                     {
@@ -3758,7 +3758,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "put Seguimiento by id",
+                "description": "put Seguimiento by id\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.ReportarActividad",
                 "parameters": [
                     {
@@ -3796,7 +3796,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "put Seguimiento by id",
+                "description": "put Seguimiento by id\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.ReportarSeguimiento",
                 "parameters": [
                     {
@@ -3834,7 +3834,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "Retorna la actividad de Avalado a en Revision",
+                "description": "Retorna la actividad de Avalado a en Revision\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.RetornarActividad",
                 "parameters": [
                     {
@@ -3886,7 +3886,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "Retorna la actividad de Avalado a en Revision",
+                "description": "Retorna la actividad de Avalado a en Revision\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.RetornarActividadJefeDependencia",
                 "parameters": [
                     {
@@ -3938,7 +3938,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "put Seguimiento by id",
+                "description": "put Seguimiento by id\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.RevisarActividad",
                 "parameters": [
                     {
@@ -3990,7 +3990,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "put Seguimiento by id",
+                "description": "put Seguimiento by id\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.RevisarActividadJefeDependencia",
                 "parameters": [
                     {
@@ -4042,7 +4042,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "put Seguimiento by id",
+                "description": "put Seguimiento by id\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.RevisarSeguimiento",
                 "parameters": [
                     {
@@ -4071,7 +4071,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "put Seguimiento by id",
+                "description": "put Seguimiento by id\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.RevisarSeguimientoJefeDependencia",
                 "parameters": [
                     {
@@ -4100,7 +4100,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "get Seguimiento",
+                "description": "get Seguimiento\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.ObtenerTrimestres",
                 "parameters": [
                     {
@@ -4126,7 +4126,7 @@
                 "tags": [
                     "seguimiento"
                 ],
-                "description": "put Seguimiento by id",
+                "description": "put Seguimiento by id\n\u003cbr\u003e",
                 "operationId": "SeguimientoController.VerificarSeguimiento",
                 "parameters": [
                     {
@@ -4216,13 +4216,15 @@
             "type": "object",
             "properties": {
                 "catalogo": {
+                    "description": "en un calculado, el catálogo del que se muestra el nombre: con desde, el del valor traído (solo cliente); con plantilla, el de cada {clave} (p. ej. la unidad de medida del indicador)",
                     "type": "string"
                 },
                 "clave": {
                     "type": "string"
                 },
                 "columna_codigo": {
-                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.ColumnaCodigo"
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.ColumnaCodigo",
+                    "description": "espejo de catálogo: columna con el código de cada elemento, antes de su nombre; solo lo usa el cliente"
                 },
                 "decimales": {
                     "type": "integer",
@@ -4232,12 +4234,14 @@
                     "type": "string"
                 },
                 "desde": {
+                    "description": "calculado que solo muestra \"\u003csubmodulo\u003e.\u003ccampo\u003e\" de otro submódulo, \"origen.\u003ccampo\u003e\" de la fila de origen del espejo o \"\u003cruta de un grupo\u003e.\u003ccampo\u003e\" de la fila de ese grupo que contiene la de origen; no se guarda",
                     "type": "string"
                 },
                 "editable": {
                     "type": "boolean"
                 },
                 "espejo_de": {
+                    "description": "\"\u003csubmodulo\u003e.\u003cgrupo\u003e\" o \"catalogo.\u003cnombre\u003e\"",
                     "type": "string"
                 },
                 "etiqueta_fila": {
@@ -4250,18 +4254,22 @@
                     }
                 },
                 "filas_adicionales": {
-                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.FilasAdicionales"
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.FilasAdicionales",
+                    "description": "espejo: filas que el usuario agrega además de las del origen (p. ej. los otros trazadores presupuestales)"
                 },
                 "filas_obligatorias": {
+                    "description": "con filas_opcionales: ids de origen (códigos del catálogo) cuya fila sí se exige",
                     "type": "array",
                     "items": {
                         "type": "string"
                     }
                 },
                 "filas_opcionales": {
+                    "description": "espejo: la fila vacía no se exige; min = cuántas se llenan como mínimo",
                     "type": "boolean"
                 },
                 "formatos": {
+                    "description": "documento: extensiones permitidas, en minúscula (p. ej. \"pdf\", \"docx\")",
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -4274,6 +4282,7 @@
                     }
                 },
                 "marcada_en": {
+                    "description": "referencia a la fila marcada en esa casilla única (se llena sola)",
                     "type": "string"
                 },
                 "max": {
@@ -4295,30 +4304,36 @@
                     "type": "string"
                 },
                 "mostrar_detalle": {
+                    "description": "referencia: segundo texto de la opción (p. ej. la descripción bajo el nombre de la alternativa); solo lo usa el cliente",
                     "type": "string"
                 },
                 "multilinea": {
                     "type": "boolean"
                 },
                 "multiple": {
+                    "description": "referencia o catálogo con varias opciones (lista de ids o códigos)",
                     "type": "boolean"
                 },
                 "nombre_plan": {
                     "type": "boolean"
                 },
                 "numerar_por": {
+                    "description": "lista: sus filas se numeran n.m, con n la fila de este grupo (de su ruta o de espejo_de) que las contiene; solo lo usa el cliente",
                     "type": "string"
                 },
                 "obligatorio_si": {
+                    "description": "\"origen.\u003ccampo\u003e\": se exige solo si ese campo de la fila de origen del espejo tiene valor (un número distinto de 0)",
                     "type": "string"
                 },
                 "opciones_desde": {
                     "type": "string"
                 },
                 "operacion": {
+                    "description": "calculado numérico (OperacionResta, OperacionSuma, OperacionMultiplicacion); sin ella, el calculado es texto (plantilla)",
                     "type": "string"
                 },
                 "operandos": {
+                    "description": "claves de los campos hermanos, en orden",
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -4331,17 +4346,21 @@
                     "$ref": "#/definitions/iniciativaProyectoInversionHelper.Booleano"
                 },
                 "sin_codigo": {
+                    "description": "catálogo cuyos códigos son ids internos (p. ej. los nodos de un plan): la lista muestra solo el nombre; solo lo usa el cliente",
                     "type": "boolean"
                 },
                 "solo_si": {
-                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Condicion"
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Condicion",
+                    "description": "el campo se muestra, se exige y se guarda solo si se cumple"
                 },
                 "tamano_maximo_mb": {
+                    "description": "documento: tamaño máximo del archivo",
                     "type": "number",
                     "format": "double"
                 },
                 "totales": {
-                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Totales"
+                    "$ref": "#/definitions/iniciativaProyectoInversionHelper.Totales",
+                    "description": "matriz; en un espejo, columnas = fila de totales (solo cliente)"
                 },
                 "transformar": {
                     "type": "string"
@@ -4350,6 +4369,7 @@
                     "type": "string"
                 },
                 "unica": {
+                    "description": "casilla que se marca en una sola fila de su lista",
                     "type": "boolean"
                 }
             }
@@ -4459,6 +4479,7 @@
             "type": "object",
             "properties": {
                 "etiqueta": {
+                    "description": "nombre de la fila en los botones y mensajes (p. ej. «Otro trazador»)",
                     "type": "string"
                 },
                 "max": {
@@ -4466,6 +4487,7 @@
                     "format": "int64"
                 },
                 "nombre": {
+                    "description": "texto de su celda de origen (p. ej. «Otro: ¿Cuál?»); solo lo usa el cliente",
                     "type": "string"
                 },
                 "origen": {
@@ -4941,9 +4963,11 @@
                     "type": "boolean"
                 },
                 "titulo_columnas": {
+                    "description": "fila con el total de cada columna (en Población, «TOTAL DE POBLACIÓN DE REFERENCIA»)",
                     "type": "string"
                 },
                 "titulo_filas": {
+                    "description": "columna con el total de cada fila (en Población, «SUBTOTALES»)",
                     "type": "string"
                 }
             }
