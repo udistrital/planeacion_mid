@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"strings"
 	"sync"
 	"time"
 
@@ -150,10 +149,10 @@ type ClientePlantillas struct {
 	http *http.Client
 }
 
-// NuevoClientePlantillas crea el cliente. El host incluye el esquema y la versión, como los demás de
-// conf/app.conf (PlantillasMidService).
+// NuevoClientePlantillas crea el cliente. El host incluye el esquema pero no la versión
+// (PlantillasMidService): el cliente le agrega /v1.
 func NuevoClientePlantillas(host string) *ClientePlantillas {
-	return &ClientePlantillas{base: strings.TrimSuffix(strings.TrimSpace(host), "/"), http: &http.Client{Timeout: 2 * time.Minute}}
+	return &ClientePlantillas{base: conVersion(host), http: &http.Client{Timeout: 2 * time.Minute}}
 }
 
 // Renderizar implementa RenderizadorPlantillas. Exige que lo que responde sea un PDF: si la

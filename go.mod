@@ -6,7 +6,7 @@ require (
 	github.com/astaxie/beego v1.12.3
 	github.com/smartystreets/goconvey v1.8.1
 	github.com/udistrital/administrativa_mid_api v0.0.0-20230714214518-86d8006a1b9f
-	github.com/udistrital/utils_oas v0.6.2
+	github.com/udistrital/utils_oas v0.6.3-0.20261222210000-32fd0d66f1b5
 	github.com/xuri/excelize/v2 v2.10.1
 	golang.org/x/text v0.43.0
 )

@@ -253,7 +253,7 @@ func TestClienteAutenticacionLeeDocumentoYRoles(t *testing.T) {
 		w.Write([]byte(`{"documento":"79876543","email":"jefe@udistrital.edu.co","role":["Internal/everyone","JEFE_DEPENDENCIA"]}`))
 	}))
 	defer servidor.Close()
-	usuario, err := NuevoClienteAutenticacion(servidor.URL + "/v1/").UsuarioDe("jefe@udistrital.edu.co")
+	usuario, err := NuevoClienteAutenticacion(servidor.URL + "/").UsuarioDe("jefe@udistrital.edu.co")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1581,3 +1581,20 @@ func TestSiFallanLasUnidadesSeReporta(t *testing.T) {
 	_, err := servicio.Resumen(iniciativa.ID, formulador())
 	exigirStatus(t, err, http.StatusBadGateway)
 }
+
+// conVersion agrega /v1 al host de documentos_crud, autenticacion_mid y plantillas_mid, sin
+// repetirla si el host ya la trae y sin inventar un host si falta.
+func TestConVersion(t *testing.T) {
+	casos := map[string]string{
+		"https://pruebasapi.udistrital.edu.co/plantillas_mid":       "https://pruebasapi.udistrital.edu.co/plantillas_mid/v1",
+		" https://pruebasapi.udistrital.edu.co/plantillas_mid/ ":    "https://pruebasapi.udistrital.edu.co/plantillas_mid/v1",
+		"http://pruebasapi.udistrital.edu.co:8094":                  "http://pruebasapi.udistrital.edu.co:8094/v1",
+		"https://pruebasapi.udistrital.edu.co/autenticacion_mid/v1": "https://pruebasapi.udistrital.edu.co/autenticacion_mid/v1",
+		"http://pruebasapi.udistrital.edu.co:8094/v1/":              "http://pruebasapi.udistrital.edu.co:8094/v1",
+		"":    "",
+		"  /": "",
+	}
+	for host, esperado := range casos {
+		exigirIgual(t, host, conVersion(host), esperado)
+	}
+}

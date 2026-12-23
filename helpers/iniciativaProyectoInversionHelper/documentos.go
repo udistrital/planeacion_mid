@@ -199,11 +199,12 @@ type ClienteGestorDocumental struct {
 }
 
 // NuevoClienteGestorDocumental crea el cliente. Los hosts incluyen el esquema, como en conf/app.conf:
-// el del gestor documental (GestorDocumental) y el de documentos_crud (DocumentosCrudService).
+// el del gestor documental (GestorDocumental) y el de documentos_crud (DocumentosCrudService), este
+// sin la versión: el cliente le agrega /v1.
 func NuevoClienteGestorDocumental(hostGestor, hostDocumentos string) *ClienteGestorDocumental {
 	return &ClienteGestorDocumental{
 		base:       strings.TrimSuffix(hostGestor, "/"),
-		documentos: strings.TrimSuffix(strings.TrimSpace(hostDocumentos), "/"),
+		documentos: conVersion(hostDocumentos),
 		http:       &http.Client{Timeout: 60 * time.Second},
 	}
 }
