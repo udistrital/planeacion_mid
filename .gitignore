@@ -12,3 +12,7 @@ swagger/**
 swagger.zip
 
 
+
+# Rutas que Beego genera al correr el binario fuera del proyecto (go run, binarios en otra carpeta).
+# El normal, routers/commentsRouter_controllers.go, sí se versiona.
+routers/commentsRouter__*.go

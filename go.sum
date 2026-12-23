@@ -390,6 +390,8 @@ github.com/udistrital/administrativa_mid_api v0.0.0-20230714214518-86d8006a1b9f 
 github.com/udistrital/administrativa_mid_api v0.0.0-20230714214518-86d8006a1b9f/go.mod h1:gun59JiPas6DEbdqIBS3WsfFOE6B9H5NDeZjJza0j68=
 github.com/udistrital/utils_oas v0.6.2 h1:HY18CdLimXiGZPGcNvTnCRE0QLS31jvBQ3h7kUC0vA0=
 github.com/udistrital/utils_oas v0.6.2/go.mod h1:DOQdY+jfBmtzescF/7xET/169nwTh5S8eBLGv9OXfjU=
+github.com/udistrital/utils_oas v0.6.3-0.20261222210000-32fd0d66f1b5 h1:EjPr1L1fBoOyu09/b2lHM4B6iUFJfm3qksJHStDYRNc=
+github.com/udistrital/utils_oas v0.6.3-0.20261222210000-32fd0d66f1b5/go.mod h1:DOQdY+jfBmtzescF/7xET/169nwTh5S8eBLGv9OXfjU=
 github.com/ugorji/go v0.0.0-20171122102828-84cb69a8af83/go.mod h1:hnLbHMwcvSihnDhEfx2/BzKp2xb0Y+ErdfYcrs9tkJQ=
 github.com/urfave/cli v1.20.0/go.mod h1:70zkFmudgCuE/ngEzBv17Jvp/497gISqfk5gWijbERA=
 github.com/urfave/cli v1.22.1/go.mod h1:Gos4lmkARVdJ6EkW0WaNv/tZAAMe9V7XWyB60NtXRu0=

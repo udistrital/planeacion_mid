@@ -180,10 +180,10 @@ type ClienteAutenticacion struct {
 	http *http.Client
 }
 
-// NuevoClienteAutenticacion crea el cliente. El host incluye el esquema y la versión, como los
-// demás de conf/app.conf.
+// NuevoClienteAutenticacion crea el cliente. El host incluye el esquema pero no la versión
+// (AutenticacionMidService): el cliente le agrega /v1.
 func NuevoClienteAutenticacion(host string) *ClienteAutenticacion {
-	return &ClienteAutenticacion{host: strings.TrimSuffix(strings.TrimSpace(host), "/"), http: &http.Client{Timeout: 30 * time.Second}}
+	return &ClienteAutenticacion{host: conVersion(host), http: &http.Client{Timeout: 30 * time.Second}}
 }
 
 // UsuarioDe devuelve el documento y los roles del usuario con ese correo.
