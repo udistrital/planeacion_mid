@@ -10,6 +10,7 @@ import (
 	"github.com/astaxie/beego/logs"
 	"github.com/udistrital/planeacion_mid/helpers"
 	"github.com/udistrital/planeacion_mid/helpers/iniciativaProyectoInversionHelper"
+	"github.com/udistrital/utils_oas/auditoria"
 )
 
 // IniciativaProyectoInversionController expone la formulación de las iniciativas para proyectos de
@@ -35,7 +36,6 @@ func servicioIniciativas() *iniciativaProyectoInversionHelper.Servicio {
 			GestorDocumental: beego.AppConfig.String("GestorDocumental"),
 			Documentos:       beego.AppConfig.String("DocumentosCrudService"),
 			Autenticacion:    beego.AppConfig.String("AutenticacionMidService"),
-			InfoUsuario:      beego.AppConfig.String("AutenticacionUserinfoUrl"),
 			PlantillasMid:    beego.AppConfig.String("PlantillasMidService"),
 			PlantillaReporte: beego.AppConfig.String("PlantillaReporteIniciativaId"),
 		})
@@ -433,10 +433,16 @@ func (c *IniciativaProyectoInversionController) ObtenerCatalogo() {
 	c.responder(http.StatusOK, items, err)
 }
 
-// actor identifica a quien hace la solicitud por el token de su sesión (encabezado Authorization).
-// Si no se puede, responde el error (401 sin token válido) y devuelve false.
+// actor identifica a quien hace la solicitud por el token de su sesión (encabezado Authorization),
+// con el usuario que el middleware de auditoría de utils_oas validó y dejó en el contexto. Si no se
+// puede, responde el error (401 sin token válido) y devuelve false.
 func (c *IniciativaProyectoInversionController) actor() (iniciativaProyectoInversionHelper.Actor, bool) {
-	actor, err := servicioIniciativas().Identificar(c.Ctx.Input.Header("Authorization"))
+	var dueno *iniciativaProyectoInversionHelper.DuenoToken
+	if usuario, ok := auditoria.UsuarioDe(c.Ctx.Request.Context()); ok {
+		validado := iniciativaProyectoInversionHelper.NuevoDuenoToken(usuario.Email, usuario.Role)
+		dueno = &validado
+	}
+	actor, err := servicioIniciativas().Identificar(dueno)
 	if err != nil {
 		c.responder(0, nil, err)
 		return actor, false

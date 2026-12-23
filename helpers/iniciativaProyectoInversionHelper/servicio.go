@@ -38,12 +38,10 @@ type Servicio struct {
 	unidadesConNombre FuenteUnidadesUsuario
 
 	// personas (Terceros) y roles (autenticacion_mid) dan quiénes reciben las notificaciones (ver
-	// destinatarios.go).
+	// destinatarios.go); roles también da el documento y los roles de quien hace cada solicitud (ver
+	// identidad.go).
 	personas FuentePersonas
 	roles    FuenteRolesUsuario
-
-	// sesiones da quién hace cada solicitud a partir del token de su sesión (ver identidad.go).
-	sesiones *Sesiones
 
 	// plantillas (plantillas_mid) convierte en PDF la plantilla plantillaReporte con los datos de una
 	// iniciativa aprobada (ver reporte.go). Sin ellas, las iniciativas se aprueban igual y el reporte
@@ -72,11 +70,25 @@ type Configuracion struct {
 	Oikos            string // OikosService
 	Parametros       string // ParametrosService
 	GestorDocumental string // GestorDocumental
-	Documentos       string // DocumentosCrudService (documentos_crud)
-	Autenticacion    string // AutenticacionMidService (autenticacion_mid, URL interna)
-	InfoUsuario      string // AutenticacionUserinfoUrl (userinfo del servidor de autenticación)
-	PlantillasMid    string // PlantillasMidService
+	Documentos       string // DocumentosCrudService (documentos_crud, sin versión: la agrega el cliente)
+	Autenticacion    string // AutenticacionMidService (autenticacion_mid, URL interna, sin versión: la agrega el cliente)
+	PlantillasMid    string // PlantillasMidService (sin versión: la agrega el cliente)
 	PlantillaReporte string // PlantillaReporteIniciativaId: id de la plantilla del PDF en plantillas_crud
+}
+
+// versionAPI es la versión de las rutas de documentos_crud, autenticacion_mid y plantillas_mid. Sus
+// variables de entorno (DOCUMENTOS_CRUD_SERVICE, AUTENTICACION_MID_SERVICE y PLANTILLAS_MID_SERVICE)
+// traen solo el host, y el cliente de cada uno le agrega la versión con conVersion.
+const versionAPI = "/v1"
+
+// conVersion devuelve el host sin espacios ni "/" al final y con versionAPI agregada. Si el host ya
+// termina en versionAPI no la repite, y si está vacío lo deja vacío (falta configurarlo).
+func conVersion(host string) string {
+	host = strings.TrimSuffix(strings.TrimSpace(host), "/")
+	if host == "" || strings.HasSuffix(host, versionAPI) {
+		return host
+	}
+	return host + versionAPI
 }
 
 // NuevoServicio arma el servicio con lo que necesita siempre: planes_crud, las definiciones de
@@ -101,8 +113,8 @@ func NuevoServicio(repo Repositorio, definiciones FuenteDefiniciones, catalogos 
 // nombre de la dependencia en el listado de iniciativas; Terceros, el de quien crea la iniciativa,
 // observa o sube un anexo, las unidades de cada usuario y los correos de las notificaciones;
 // Parametros, los cargos con los que una vinculación da unidad; documentos_crud, el tipo de
-// documento de los anexos; el servidor de autenticación (userinfo) y autenticacion_mid, quién hace
-// cada solicitud y los roles de quienes pueden recibir las notificaciones, y plantillas_mid, el
+// documento de los anexos; autenticacion_mid, el documento y los roles de quien hace cada solicitud
+// (el middleware de auditoría ya validó su token) y de quienes pueden recibir las notificaciones, y plantillas_mid, el
 // reporte en PDF.
 func NuevoServicioPorDefecto(configuracion Configuracion) *Servicio {
 	crud := NuevoClienteCrud(configuracion.PlanesCrud)
@@ -119,7 +131,6 @@ func NuevoServicioPorDefecto(configuracion Configuracion) *Servicio {
 	servicio.unidadesConNombre = unidades
 	servicio.personas = personas
 	servicio.roles = NuevaCacheRoles(NuevoClienteAutenticacion(configuracion.Autenticacion), duracionCacheUnidades)
-	servicio.sesiones = NuevasSesiones(NuevoClienteInfoUsuario(configuracion.InfoUsuario), servicio.roles, duracionCacheUnidades)
 	servicio.plantillas = NuevoClientePlantillas(configuracion.PlantillasMid)
 	servicio.plantillaReporte = strings.TrimSpace(configuracion.PlantillaReporte)
 	return servicio
