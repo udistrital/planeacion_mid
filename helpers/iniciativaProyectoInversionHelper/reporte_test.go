@@ -470,7 +470,7 @@ func TestClientePlantillasEnviaLaPlantillaYLosDatos(t *testing.T) {
 	}))
 	defer servidor.Close()
 
-	obtenido, err := NuevoClientePlantillas(servidor.URL+"/v1/").Renderizar("plantilla-pdf", map[string]string{"nombre": "Iniciativa"})
+	obtenido, err := NuevoClientePlantillas(servidor.URL+"/").Renderizar("plantilla-pdf", map[string]string{"nombre": "Iniciativa"})
 	if err != nil {
 		t.Fatal(err)
 	}

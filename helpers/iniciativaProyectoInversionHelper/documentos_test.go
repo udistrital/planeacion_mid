@@ -275,7 +275,7 @@ func TestClienteGestorDocumental(t *testing.T) {
 	var recibido []map[string]interface{}
 	consultasTipo := 0
 	servidor := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/tipo_documento" {
+		if r.URL.Path == "/v1/tipo_documento" {
 			documentosCrudDePrueba(t, w, r, 77, &consultasTipo)
 			return
 		}
@@ -337,7 +337,7 @@ func TestClienteGestorDocumental(t *testing.T) {
 func TestClienteGestorDocumentalSinElTipoDeDocumento(t *testing.T) {
 	idTipo, consultasTipo, subidas := 0, 0, 0
 	servidor := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/tipo_documento" {
+		if r.URL.Path == "/v1/tipo_documento" {
 			documentosCrudDePrueba(t, w, r, idTipo, &consultasTipo)
 			return
 		}

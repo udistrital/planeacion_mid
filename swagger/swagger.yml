@@ -1764,6 +1764,27 @@ paths:
         "403":
           description: :id is empty
   /inversion/magnitudes/{id}/{index}:
+    get:
+      tags:
+      - inversion
+      description: get MagnitudesProgramadas
+      operationId: InversionController.MagnitudesProgramadas
+      parameters:
+      - in: path
+        name: id
+        description: The key for staticblock
+        required: true
+        type: string
+      - in: path
+        name: index
+        description: Índice de la meta en el plan
+        required: true
+        type: string
+      responses:
+        "200":
+          description: ""
+        "403":
+          description: :id is empty
     put:
       tags:
       - inversion
@@ -1786,28 +1807,6 @@ paths:
         required: true
         schema:
           $ref: '#/definitions/{}'
-      responses:
-        "200":
-          description: ""
-        "403":
-          description: :id is empty
-  /inversion/magnitudes/{id}/{indexMeta}:
-    get:
-      tags:
-      - inversion
-      description: get MagnitudesProgramadas
-      operationId: InversionController.MagnitudesProgramadas
-      parameters:
-      - in: path
-        name: id
-        description: The key for staticblock
-        required: true
-        type: string
-      - in: path
-        name: indexMeta
-        description: Índice de la meta en el plan
-        required: true
-        type: string
       responses:
         "200":
           description: ""

@@ -712,7 +712,7 @@ func init() {
 	beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:InversionController"] = append(beego.GlobalControllerRouter["github.com/udistrital/planeacion_mid/controllers:InversionController"],
 		beego.ControllerComments{
 			Method:           "MagnitudesProgramadas",
-			Router:           "/magnitudes/:id/:indexMeta",
+			Router:           "/magnitudes/:id/:index",
 			AllowHTTPMethods: []string{"get"},
 			MethodParams:     param.Make(),
 			Filters:          nil,

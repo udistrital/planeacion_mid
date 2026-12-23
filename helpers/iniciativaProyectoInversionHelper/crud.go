@@ -262,7 +262,7 @@ func (c *ClienteCrud) BuscarPorCodigo(recurso, codigo string) (*Estado, error) {
 	}
 	if len(registros) == 0 {
 		return nil, errorNoEncontrado("No se encontró la información solicitada.").
-			conDetalle("no existe en %s un registro activo con código %s", recurso, codigo)
+			conDetalle("no existe en %s un registro activo con código %s (GET %s)", recurso, codigo, c.base+ruta)
 	}
 	return &registros[0], nil
 }
