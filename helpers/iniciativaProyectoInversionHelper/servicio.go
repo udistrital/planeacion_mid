@@ -38,8 +38,7 @@ type Servicio struct {
 	unidadesConNombre FuenteUnidadesUsuario
 
 	// personas (Terceros) y roles (autenticacion_mid) dan quiénes reciben las notificaciones (ver
-	// destinatarios.go); roles también da el documento y los roles de quien hace cada solicitud (ver
-	// identidad.go).
+	// destinatarios.go).
 	personas FuentePersonas
 	roles    FuenteRolesUsuario
 
@@ -54,8 +53,7 @@ type Servicio struct {
 }
 
 const (
-	// duracionCacheUnidades es cuánto se guardan en memoria las unidades y los roles de un usuario,
-	// y el actor de cada token.
+	// duracionCacheUnidades es cuánto se guardan en memoria las unidades y los roles de un usuario.
 	duracionCacheUnidades = 5 * time.Minute
 	// duracionCacheDefiniciones es cuánto se guarda en memoria la definición de una plantilla: un
 	// cambio en Construcción se ve a más tardar en ese tiempo, como el de un catálogo.
@@ -113,9 +111,8 @@ func NuevoServicio(repo Repositorio, definiciones FuenteDefiniciones, catalogos 
 // nombre de la dependencia en el listado de iniciativas; Terceros, el de quien crea la iniciativa,
 // observa o sube un anexo, las unidades de cada usuario y los correos de las notificaciones;
 // Parametros, los cargos con los que una vinculación da unidad; documentos_crud, el tipo de
-// documento de los anexos; autenticacion_mid, el documento y los roles de quien hace cada solicitud
-// (el middleware de auditoría ya validó su token) y de quienes pueden recibir las notificaciones, y plantillas_mid, el
-// reporte en PDF.
+// documento de los anexos; autenticacion_mid, los roles de quienes pueden recibir las
+// notificaciones, y plantillas_mid, el reporte en PDF.
 func NuevoServicioPorDefecto(configuracion Configuracion) *Servicio {
 	crud := NuevoClienteCrud(configuracion.PlanesCrud)
 	definiciones := NuevaCacheDefiniciones(NuevoCargadorDefiniciones(crud, crud, 8), duracionCacheDefiniciones)
