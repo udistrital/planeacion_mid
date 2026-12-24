@@ -439,10 +439,10 @@ func (c *IniciativaProyectoInversionController) ObtenerCatalogo() {
 func (c *IniciativaProyectoInversionController) actor() (iniciativaProyectoInversionHelper.Actor, bool) {
 	var dueno *iniciativaProyectoInversionHelper.DuenoToken
 	if usuario, ok := auditoria.UsuarioDe(c.Ctx.Request.Context()); ok {
-		validado := iniciativaProyectoInversionHelper.NuevoDuenoToken(usuario.Email, usuario.Role)
+		validado := iniciativaProyectoInversionHelper.NuevoDuenoToken(usuario.Documento, usuario.Email, usuario.Role)
 		dueno = &validado
 	}
-	actor, err := servicioIniciativas().Identificar(dueno)
+	actor, err := iniciativaProyectoInversionHelper.Identificar(dueno)
 	if err != nil {
 		c.responder(0, nil, err)
 		return actor, false
