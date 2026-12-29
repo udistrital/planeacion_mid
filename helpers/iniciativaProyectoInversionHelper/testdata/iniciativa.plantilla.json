@@ -761,8 +761,8 @@
                 },
                 {
                   "nombre": "Unidad de medida",
-                  "descripcion": "Unidad en que se miden la oferta y la demanda (por ejemplo, porcentaje de obsolescencia).",
-                  "dato": { "clave": "unidad_medida", "type": "input", "required": "true", "maxlength": 200 }
+                  "descripcion": "Unidad en que se miden la oferta y la demanda (por ejemplo, Porcentaje).",
+                  "dato": { "clave": "unidad_medida", "type": "catalogo", "required": "true", "catalogo": "unidades_medida" }
                 },
                 {
                   "nombre": "Descripción de la oferta",

@@ -380,7 +380,7 @@
         "id": "bs-1",
         "bien_servicio": "Infraestructura de telecomunicaciones, seguridad, almacenamiento, procesamiento y data center en condiciones adecuadas de operación para los servicios que presta la OATI.",
         "descripcion_bien": "Infraestructura tecnológica modernizada",
-        "unidad_medida": "Porcentaje de infraestructura sin obsolescencia",
+        "unidad_medida": "Porcentaje",
         "descripcion_oferta": "Porcentaje de la infraestructura tecnológica a cargo de la OATI que está vigente y con soporte del fabricante.",
         "descripcion_demanda": "Porcentaje de la infraestructura que los servicios de la Universidad necesitan sin obsolescencia: el 100%.",
         "analisis_anual": [
@@ -396,7 +396,7 @@
         "id": "bs-2",
         "bien_servicio": "Equipos de cómputo de soporte técnico y pedagógico para las salas de los programas académicos.",
         "descripcion_bien": "Equipos de cómputo para programas académicos",
-        "unidad_medida": "Número de equipos",
+        "unidad_medida": "Número",
         "descripcion_oferta": "Equipos de cómputo vigentes disponibles en las salas de los programas académicos.",
         "descripcion_demanda": "Equipos de cómputo que necesitan las salas para atender a los estudiantes de los programas académicos.",
         "analisis_anual": [
